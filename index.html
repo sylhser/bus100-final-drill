@@ -54,8 +54,11 @@ header p{margin:0;color:var(--mute)}
 <div class="row"><button class="seg" id="allOn">All chapters</button><button class="seg" id="allOff">Clear</button></div>
 <h2>How many questions?</h2>
 <div class="row" id="lens"></div>
+<h2>Question style</h2>
+<div class="row" id="styles"></div>
+<p class="note" id="styleNote" style="margin-top:6px"></p>
 <div class="row" style="margin-top:22px"><button class="go" id="start">Start a new round</button><button class="ghost" id="missBtn">Retry my misses</button></div>
-<p class="note">Questions are written fresh from your study guide and textbook notes, not copied from Cindy's Connect quizzes, so those stay useful as a real test. Number questions (ratios, break-even, bonds, stocks) get new numbers every time. The 100-question exam mode mixes all your selected chapters and shows a timer against the real pace of 1 minute per question. Keys: 1–4 to answer, P for plain words, Enter for next.</p>
+<p class="note">Questions are written fresh from your study guide and textbook notes, not copied from Cindy's Connect quizzes, so those stay useful as a real test. Number questions (ratios, break-even, bonds, stocks) get new numbers every time. The 100-question exam mode mixes all your selected chapters and shows a timer against the real pace of 1 minute per question. Scenarios only mode gives you nothing but situation questions, like the real exam. Keys: 1–4 to answer, P for plain words, Enter for next.</p>
 </section>
 
 <style>
@@ -748,6 +751,236 @@ G[16].push(["Journal","the record book where accounting data are first entered"]
 G[17].push(["Promissory note","a written promise to pay a set amount at a set time"],["Pledging","using accounts receivable as collateral for a loan"],["Term-loan agreement","a loan repaid with interest in set instalments"],["Debenture bond","an unsecured bond"],["Callable bond","a bond the issuer can pay off before maturity"],["Cumulative preferred stock","preferred stock whose missed dividends must be paid before common dividends"],["Initial public offering","the first sale of a company's shares to the public"],["Cost of capital","the return a firm must earn to satisfy lenders and shareholders"]);
 G[18].push(["Credit union","a non-profit, member-owned financial co-operative"],["Non-banks","financial organizations that offer bank services but accept no deposits"],["Demand deposit","a chequing account"],["Time deposit","a savings account where notice may be needed to withdraw"],["Fintech","using technology to deliver financial services"],["Institutional investors","large organizations like pension funds that invest big sums"],["Management expense ratio","the yearly percentage cost of running a mutual fund"],["Robo-advisor","an automated tool that manages investments with algorithms"],["Yield","the expected rate of return on an investment"],["Liquidity","how quickly an investment can be turned back into cash"]);
 
+/* ---------- SCENARIO PACK ---------- */
+const SC=(c,q,p,r,w,e)=>{Q(c,q,p,r,w,e);B[B.length-1].s=true};
+/* CH 11 */
+SC(11,"{N} says the best part of working at {C} is the pride they feel after solving a tough customer problem. This feeling is a(n):","Where does the good feeling come from?","intrinsic reward",["extrinsic reward","hygiene factor","equity payment"],"It comes from inside {N}, not from someone else.");
+SC(11,"{C} gives {N} a $500 bonus and a plaque for top sales of the year. These are:","Who gave them?","extrinsic rewards",["intrinsic rewards","hygiene factors","job enrichment"],"Rewards given by someone else are extrinsic.");
+SC(11,"{N} just got a raise at {C} but still feels bored and unmotivated. According to Herzberg, {N} most needs:","Pay is a hygiene factor.","more challenging, meaningful work",["another, bigger pay raise","a nicer parking spot","clearer company rules"],"Motivators come from the job content, not pay.");
+SC(11,"{C} fixes its broken air conditioning and rewrites confusing policies. According to Herzberg, employees will most likely be:","Fixing hygiene factors.","less dissatisfied, but not more motivated",["highly motivated to work harder","ready for self-actualization","eager for more responsibility"],"Hygiene fixes only bring workers to neutral.");
+SC(11,"{N} can barely afford rent and food, so they take every extra shift {C} offers. Which Maslow need drives {N}?","Survival basics.","physiological",["esteem","social","self-actualization"],"Food and shelter are the bottom level.");
+SC(11,"{N} turns down a higher-paying job elsewhere because {C} offers a pension and strong job security. Which Maslow need matters most to {N}?","Feeling protected.","safety",["esteem","social","physiological"],"");
+SC(11,"{N} says they'd never quit {C} because their co-workers have become close friends. Which Maslow need is {N} satisfying?","Belonging.","social",["safety","esteem","physiological"],"");
+SC(11,"{N} wants a fancier job title and to be featured in {C}'s newsletter. Which Maslow need is {N} trying to meet?","Recognition and status.","esteem",["social","safety","self-actualization"],"");
+SC(11,"{N} is well paid and respected at {C}, but wants a project that lets them grow and reach their full potential. This is Maslow's:","The top level.","self-actualization",["esteem","social","safety"],"");
+SC(11,"A manager at {C} watches staff constantly, threatens write-ups, and believes people only work for money. This manager follows:","Negative view of workers.","Theory X",["Theory Y","ERG theory","goal-setting theory"],"");
+SC(11,"A manager at {C} lets her team set their own goals and trusts them to solve problems creatively. This manager follows:","Positive view of workers.","Theory Y",["Theory X","scientific management","reinforcement theory"],"");
+SC(11,"At {C}, managers and employees agree on goals together, then review progress every quarter. This is:","A goal cycle.","management by objectives",["scientific management","job rotation","equity theory"],"MBO = discussion, review and evaluation of objectives.");
+SC(11,"{C} offers a free company mug for hitting a hard sales target. {N} doesn't care about mugs, so barely tries. Which theory explains this best?","Is the reward worth the effort?","expectancy theory",["equity theory","Theory X","the Hawthorne effect"],"Vroom: if the reward isn't valued, effort drops.");
+SC(11,"{N} learns a co-worker hired the same day with the same duties earns $3 more per hour, and {N} starts slacking. Which theory explains this?","Comparing with others.","equity theory",["expectancy theory","Herzberg's theory","ERG theory"],"");
+SC(11,"{C} times warehouse workers with a stopwatch to find the single fastest way to pack each box. This approach is:","One best way.","scientific management",["the Hawthorne effect","Theory Y","job enrichment"],"Taylor's time-motion studies.");
+SC(11,"Researchers start observing {C}'s call centre and asking workers for ideas. Productivity jumps, even though nothing else changed. This is:","Being watched and included.","the Hawthorne effect",["scientific management","equity theory","job enlargement"],"");
+SC(11,"{C} lets its cashiers also handle ordering and scheduling decisions for their department, giving them more responsibility. This is:","More responsibility.","job enrichment",["job enlargement","job rotation","job simplification"],"");
+SC(11,"{C} combines three short assembly tasks into one bigger task for each worker. This is:","More tasks combined.","job enlargement",["job enrichment","job rotation","job sharing"],"");
+SC(11,"{C} moves {N} between the front counter, the drive-thru and the kitchen every week. This is:","Moving around.","job rotation",["job enlargement","job enrichment","flextime"],"");
+SC(11,"Every time {N} beats a target, their manager gives a bonus, and {N} keeps beating targets. This shows:","Reward repeats behaviour.","reinforcement theory",["equity theory","ERG theory","Theory X"],"Positive reinforcement.");
+SC(11,"{C} sets an ambitious but reachable goal, explains it clearly, gets the team's buy-in, and gives weekly feedback. This applies:","Good goals plus feedback.","goal-setting theory",["equity theory","scientific management","Theory X"],"");
+SC(11,"{N} can't get promoted at {C}, so they focus on building friendships at work instead. Which theory describes this move back down?","Frustration-regression.","ERG theory",["Maslow's hierarchy","Theory X","scientific management"],"ERG allows people to move down when higher needs are blocked.");
+SC(11,"{N} shows up at {C}, does the bare minimum and is often absent. {C} is most likely to see:","Disengagement costs.","more errors and accidents",["higher productivity","fewer grievances","stronger loyalty"],"");
+SC(11,"A manager at {C} says: 'Find out what the problems are, let the team design solutions, then get out of the way.' This follows:","McGregor's empowerment.","Theory Y",["Theory X","scientific management","job simplification"],"");
+SC(11,"{N}'s job at {C} affects patients' lives every day, which makes the work feel important. This job characteristic is:","Impact on others.","task significance",["task identity","autonomy","skill variety"],"");
+
+/* CH 12 */
+SC(12,"Before hiring anyone, {C}'s HR team lists every current employee's skills, education and career goals. This is a:","Who do we have?","human resource inventory",["job specification","job description","recruiting plan"],"First step of HR planning.");
+SC(12,"{C} writes that its shift manager must have a diploma, one year of experience and a food safety certificate. This is a:","Qualifications of the person.","job specification",["job description","job analysis","skills inventory"],"");
+SC(12,"{C} writes down that its shift manager opens and closes the store, supervises the crew and handles cash. This is a:","Duties of the job.","job description",["job specification","job posting","performance standard"],"");
+SC(12,"{C} fills a supervisor opening by promoting one of its crew members. This is:","From inside.","internal recruiting",["external recruiting","job rotation","outsourcing"],"");
+SC(12,"{C} needs a new CEO, so it hires an executive search firm to find candidates. This is:","From outside.","external recruiting",["internal recruiting","job enlargement","succession training"],"");
+SC(12,"{C} hires extra staff only for the busy holiday season. These workers are:","Not permanent.","contingent workers",["journeymen","apprentices","core employees"],"");
+SC(12,"{N} is hired at {C} but told the first three months are a trial. This is a:","Trial run.","probationary period",["background check","vestibule training","job rotation"],"The last step of selection.");
+SC(12,"Before making an offer, {C} calls {N}'s past employers to confirm their work history. This is a:","Checking the past.","background investigation",["employment test","initial interview","orientation"],"");
+SC(12,"{C} asks every applicant to complete a timed spreadsheet test. This step is:","Testing skills.","employment testing",["background investigation","orientation","appraisal"],"Tests must relate to the job.");
+SC(12,"On {N}'s first day at {C}, they tour the store, meet the team and read the employee handbook. This is:","Day one.","orientation",["on-the-job training","job simulation","mentoring"],"");
+SC(12,"{N} learns to make drinks by working beside an experienced barista during real shifts at {C}. This is:","Learning while working.","on-the-job training",["vestibule training","off-the-job training","job simulation"],"");
+SC(12,"{N} becomes an electrician by working alongside a certified electrician for several years. This is:","Learning a trade.","an apprentice program",["vestibule training","job rotation","onboarding"],"");
+SC(12,"{C} trains new forklift drivers in a separate training area using forklifts like the real ones. This is:","Practice area, similar equipment.","vestibule training",["job simulation","on-the-job training","mentoring"],"");
+SC(12,"Pilots at {C} practise engine failures in a machine that copies a real cockpit. This is:","Copies real conditions.","job simulation",["vestibule training","apprenticeship","orientation"],"");
+SC(12,"A senior manager at {C} regularly coaches {N} and introduces them to important people. The manager is a:","Guide and sponsor.","mentor",["recruiter","shop steward","headhunter"],"");
+SC(12,"{C} asks {N}'s boss, co-workers and the people {N} supervises to rate {N}. This is a:","Feedback from every direction.","360-degree review",["job analysis","skills inventory","probationary review"],"");
+SC(12,"{N}'s manager set standards, evaluated {N}, discussed results and took corrective action. What is the final appraisal step?","The last of six.","use the results to make decisions",["communicate the standards","evaluate performance again","discuss results a second time"],"");
+SC(12,"{N} works in a factory at {C} and is paid $2 for every part assembled. This is:","Paid per item.","piecework",["salary","commission","profit-sharing"],"");
+SC(12,"{C} pays a bonus because the plant cut waste by 10% compared with last year. This is:","Rewarding improvement.","gain-sharing",["profit-sharing","stock options","commission"],"");
+SC(12,"{C} shares 5% of its yearly profits with all employees. This is:","A share of the profits.","profit-sharing",["gain-sharing","piecework","a salary"],"");
+SC(12,"{C} lets each employee pick dental, gym or extra vision coverage up to $1,500. This is:","Pick your own.","cafeteria-style benefits",["soft benefits","statutory benefits","gain-sharing"],"");
+SC(12,"{C} offers free breakfast and on-site daycare to help staff balance work and family. These are:","Work-life perks.","soft benefits",["statutory benefits","legally required benefits","commissions"],"");
+SC(12,"{N} works four 10-hour days at {C} and gets Fridays off. This is a:","Same hours, fewer days.","compressed workweek",["flextime plan","job-sharing plan","telecommuting plan"],"");
+SC(12,"{N} and a co-worker each work half of one full-time position at {C}. This is:","One job, two people.","job sharing",["job rotation","flextime","job enlargement"],"");
+SC(12,"{N} works from home three days a week for {C}. This is:","Working remotely.","telecommuting",["job sharing","flextime","a compressed workweek"],"");
+SC(12,"A female technician at {C} is paid less than a male mechanic whose job takes similar skill, effort and responsibility. Which principle is at issue?","Equal pay, equal value.","pay equity",["employment equity","reverse discrimination","gain-sharing"],"");
+SC(12,"{C} sets targets to hire more Indigenous employees and persons with disabilities. This is:","Opportunities for designated groups.","employment equity",["pay equity","job sharing","a 360-degree review"],"");
+SC(12,"{C} can't use flextime on its assembly line. Why?","Everyone has to be there at once.","everyone must work at the same time",["laws ban flextime in factories","workers prefer fixed hours","it costs too much to track"],"");
+
+/* CH 13 */
+SC(13,"Workers at {C} vote, and the Labour Relations Board officially recognizes their union as their bargaining agent. This is:","Making it official.","certification",["decertification","collective bargaining","arbitration"],"");
+SC(13,"Unhappy with their union, workers at {C} vote to remove it. This is:","Removing the union.","decertification",["certification","a lockout","a grievance"],"");
+SC(13,"At {C}, new hires don't have to join the union but must pay union dues. This is a(n):","Dues, not membership.","agency shop",["closed shop","union shop","open shop"],"The Rand Formula.");
+SC(13,"At {C}, only workers who are already union members can be hired. This is a:","Members only.","closed shop",["union shop","agency shop","open shop"],"");
+SC(13,"At {C}, anyone can be hired, but they must join the union within 30 days. This is a:","Join after hiring.","union shop",["closed shop","agency shop","open shop"],"");
+SC(13,"At {C}, workers can choose whether to join the union and whether to pay dues. This is a(n):","Free choice.","open shop",["agency shop","union shop","closed shop"],"");
+SC(13,"{C}'s union and managers sit down to negotiate wages and benefits for the next three years. This is:","Negotiating the contract.","collective bargaining",["arbitration","certification","conciliation"],"");
+SC(13,"{N} believes {C} broke the contract by not paying overtime, and files a formal complaint. This is a:","Complaint under the contract.","grievance",["lockout","injunction","giveback"],"");
+SC(13,"{N} takes a contract problem to a union official who works on the same floor at {C}. That official is the:","On-site union rep.","shop steward",["arbitrator","mediator","conciliator"],"");
+SC(13,"After a vote, workers at {C} collectively refuse to come to work. This is a:","Refusing to work.","strike",["lockout","boycott","injunction"],"");
+SC(13,"Striking {C} workers walk outside the entrance carrying signs and talking to reporters. This is:","Signs outside.","picketing",["work-to-rule","a lockout","a secondary boycott"],"");
+SC(13,"The union asks the public not to shop at {C} during the dispute. This is a:","Asking the public.","primary boycott",["secondary boycott","lockout","picket"],"");
+SC(13,"The union asks {C}'s suppliers to stop doing business with {C}. This is a:","Targeting partners.","secondary boycott",["primary boycott","wildcat strike","lockout"],"");
+SC(13,"Workers at {C} stay on the job but follow every rule exactly, slowing everything down. This is:","Slow by the book.","work-to-rule",["a strike","a lockout","picketing"],"");
+SC(13,"{C} closes its plant and stops paying workers to pressure the union. This is a:","Management shuts the doors.","lockout",["strike","boycott","picket"],"");
+SC(13,"{C} brings in replacement workers to keep running during a strike. These workers are:","They 'break' the strike.","strikebreakers",["picketers","shop stewards","contingent workers"],"");
+SC(13,"{C} gets a court order limiting how many picketers can stand at its gates. This is an:","A court order.","injunction",["arbitration ruling","back-to-work law","grievance"],"");
+SC(13,"The federal government passes a law ending a national rail strike. This is:","A law from government.","back-to-work legislation",["an injunction","binding arbitration","a lockout"],"");
+SC(13,"A neutral third party helps {C} and its union keep talking and suggests a compromise, but neither side has to accept it. This is:","Suggestions only.","mediation",["arbitration","conciliation","certification"],"");
+SC(13,"{C} and its union agree that an outside expert will decide the dispute, and both must accept the decision. This is:","Final and binding.","arbitration",["mediation","conciliation","collective bargaining"],"");
+SC(13,"The minister of labour appoints a third party to explore solutions before a legal strike at {C}. This is:","Government-appointed.","conciliation",["arbitration","mediation","decertification"],"");
+SC(13,"To save jobs during a downturn, {C}'s union agrees to give up a paid holiday it won in the last contract. This is a:","Giving something back.","giveback",["lockout","grievance","injunction"],"");
+SC(13,"Workers at {C} suddenly walk off the job mid-contract without union approval. This is a:","Unauthorized.","wildcat strike",["lockout","primary boycott","work-to-rule"],"");
+SC(13,"A customer threatens to hurt {N}, a cashier at {C}. Under the CCOHS definition, this is:","Threats and assault.","workplace violence",["workplace bullying","unsafe work","a grievance"],"");
+SC(13,"{N}'s supervisor at {C} keeps mocking {N} and leaving them out of meetings. This is:","Words that hurt or isolate.","workplace bullying",["workplace violence","a lockout","a grievance"],"");
+SC(13,"{N} is told to use a ladder with a cracked rung at {C}. {N} has the right to:","Your safety comes first.","refuse the unsafe work",["strike immediately","file for arbitration","decertify the union"],"");
+SC(13,"{C}'s CEO earns 300 times its lowest-paid worker. By Peter Drucker's guideline, the CEO should earn no more than about:","Drucker's number.","20 times that worker's pay",["50 times that worker's pay","100 times that worker's pay","246 times that worker's pay"],"");
+
+/* CH 14 */
+SC(14,"{C} notices students on campus can't find healthy fast food, so it opens a healthy fast-food restaurant. This shows the core idea of:","Marketing in one phrase.","finding a need and filling it",["mass production","price leadership","the selling era"],"");
+SC(14,"{C} tracks each regular customer's purchases and sends personalized offers to keep them loyal. This is:","Long-term loyalty.","customer relationship management",["mass marketing","environmental scanning","test marketing"],"");
+SC(14,"{C} trains every employee, from cashier to delivery driver, to focus on customer satisfaction. This is a:","Everyone's job.","service orientation",["profit orientation","production orientation","selling orientation"],"");
+SC(14,"{C} drops its low-earning products to focus on the ones that bring in the most money. This is a:","Most profitable products.","profit orientation",["service orientation","customer orientation","production orientation"],"");
+SC(14,"{C} describes a new snack idea to shoppers and asks if they'd buy it, before making any. This is:","Testing the idea.","concept testing",["test marketing","observation","data mining"],"");
+SC(14,"{C} sells its new snack in one city first to see how it does before launching nationally. This is:","Testing the real product.","test marketing",["concept testing","positioning","niche marketing"],"");
+SC(14,"Before running any surveys, {C} reviews Statistics Canada reports and its own past sales records. {C} is gathering:","Already exists.","secondary data",["primary data","focus group data","observation data"],"");
+SC(14,"{C} watches shoppers in the detergent aisle to see how they choose products. This is:","Just watching.","observation",["a survey","a focus group","secondary research"],"");
+SC(14,"{C} invites eight customers to discuss a new menu with a discussion leader. This is a:","Small group discussion.","focus group",["survey","personal interview","test market"],"");
+SC(14,"{C} notices the number of Canadians over 65 is growing and adds senior-friendly products. Which part of the environment did {C} scan?","Population changes.","social",["legal","competitive","technological"],"");
+SC(14,"{C} sees a rival launch an online store with free delivery, so it improves its own delivery. Which part of the environment is this?","What rivals do.","competitive",["social","legal","economic"],"");
+SC(14,"A new law changes labelling rules, so {C} redesigns its packages. Which part of the environment is this?","Laws.","legal",["social","competitive","global"],"");
+SC(14,"During a recession, {C} launches cheaper versions of its products for tighter budgets. Which part of the environment is this?","Income and spending.","economic",["legal","social","technological"],"");
+SC(14,"{C}, a bakery, buys flour to make bread it will sell. {C}'s flour purchase is part of the:","End use decides.","business-to-business market",["consumer market","retail market","non-profit market"],"");
+SC(14,"{C} targets only people living in Vancouver and Victoria. This is ________ segmentation.","Where.","geographic",["demographic","psychographic","behavioural"],"");
+SC(14,"{C} targets people aged 18–24 with incomes under $30,000. This is ________ segmentation.","Who.","demographic",["geographic","psychographic","behavioural"],"");
+SC(14,"{C} targets outdoor lovers who value adventure and sustainability. This is ________ segmentation.","Lifestyle and values.","psychographic",["demographic","geographic","behavioural"],"");
+SC(14,"{C} targets heavy users who buy coffee every single day. This is ________ segmentation.","Usage.","behavioural",["demographic","geographic","psychographic"],"");
+SC(14,"{C} sells gluten-free baking mixes to a small but loyal group of customers. This is:","Small, profitable group.","niche marketing",["mass marketing","one-to-one marketing","relationship marketing"],"");
+SC(14,"{C} lets each customer design their own sneakers online, colour by colour. This is:","Made for one person.","one-to-one marketing",["mass marketing","niche marketing","test marketing"],"");
+SC(14,"{C} sells one standard toothpaste to everyone using national TV ads. This is:","One for all.","mass marketing",["niche marketing","one-to-one marketing","CRM"],"");
+SC(14,"{N}'s laptop breaks, and {N} realizes they need a new one. Which step of the buying process is this?","Noticing the need.","problem recognition",["information search","alternative evaluation","purchase decision"],"");
+SC(14,"{N} reads online reviews and asks friends which laptop to buy. Which step is this?","Gathering info.","information search",["problem recognition","purchase decision","postpurchase evaluation"],"");
+SC(14,"{N} compares three laptops on price, battery life and weight. Which step is this?","Comparing options.","alternative evaluation",["information search","purchase decision","problem recognition"],"");
+SC(14,"After buying a laptop, {N} worries the cheaper model would have been better. {N} is feeling:","Doubt after buying.","cognitive dissonance",["brand loyalty","problem recognition","positioning"],"");
+SC(14,"{N} buys the same brand of sneakers as everyone in their friend group. Which influence is this?","Friends and groups.","sociocultural",["psychological","situational","marketing mix"],"Reference groups are sociocultural.");
+SC(14,"{C} labels its plastic bottles '100% eco-friendly' but can't prove it. This is:","Fake green claims.","greenwashing",["green marketing","positioning","niche marketing"],"");
+SC(14,"{C} wants customers to think of it as 'the fastest delivery in town'. {C} is working on its:","Place in customers' minds.","positioning",["segmentation","target market","product mix"],"");
+
+/* CH 15 */
+SC(15,"{C}'s customers care about its warranty, free delivery and friendly staff as much as the product itself. Together these make up the:","Everything they judge.","total product offer",["product line","product mix","core product"],"");
+SC(15,"{C} sells regular, diet and zero-sugar versions of its cola. These form a:","Similar products.","product line",["product mix","value package","brand"],"");
+SC(15,"{C} sells colas, chips and juices under different lines. All of them together make up its:","All the lines.","product mix",["product line","value package","brand equity"],"");
+SC(15,"{N} only ever buys {C}'s brand of headphones and won't consider others. {N} shows:","Committed customer.","brand loyalty",["brand awareness","cognitive dissonance","price lining"],"");
+SC(15,"{C} launches a new phone at a high price to recover R&D before competitors catch up. This is:","Start high.","skimming pricing",["penetration pricing","everyday low pricing","price lining"],"");
+SC(15,"{C} launches a streaming service at a very low price to win subscribers quickly. This is:","Start low.","penetration pricing",["skimming pricing","premium pricing","cost-based pricing"],"");
+SC(15,"{C} keeps prices low every day and rarely runs sales. This is:","Always low.","everyday low pricing",["high-low pricing","skimming pricing","price lining"],"");
+SC(15,"{C} prices a TV at $499.99 instead of $500. This is:","Looks cheaper.","psychological pricing",["captive pricing","price lining","target costing"],"");
+SC(15,"{C} sells coffee machines cheaply but charges a lot for the pods they require. This is:","Cheap main item, pricey add-ons.","captive pricing",["premium pricing","price lining","penetration pricing"],"");
+SC(15,"{C} offers good, better and best mattresses at $500, $900 and $1,400. This is:","Set price points.","price lining",["captive pricing","skimming pricing","demand-oriented pricing"],"");
+SC(15,"{C} sells milk below cost to bring shoppers into the store. The milk is a:","Draws traffic.","loss leader",["price leader firm","premium product","captive product"],"");
+SC(15,"{C} first asks what customers will pay, subtracts its desired profit, and designs the product to that cost. This is:","Price first.","target costing",["cost-based pricing","price leadership","skimming pricing"],"");
+SC(15,"{C} adds up all its costs, then adds a 20% markup to set the price. This is:","Costs first.","cost-based pricing",["target costing","demand-oriented pricing","price leadership"],"");
+SC(15,"A movie theatre charges less on Tuesdays and gives seniors a discount. This is:","Price by demand.","demand-oriented pricing",["cost-based pricing","captive pricing","price lining"],"");
+SC(15,"{C} sells its luxury cars through only one dealer in each city. This is:","One per area.","exclusive distribution",["selective distribution","intensive distribution","direct marketing"],"");
+SC(15,"{C}'s chocolate bars are in every gas station, grocery store and vending machine. This is:","Everywhere.","intensive distribution",["selective distribution","exclusive distribution","direct selling"],"");
+SC(15,"{C} sells its appliances only through a handful of preferred retailers in each area. This is:","Some stores.","selective distribution",["intensive distribution","exclusive distribution","multilevel marketing"],"");
+SC(15,"A realtor brings a buyer and seller together but never owns the house. The realtor is acting as a:","Never takes title.","broker",["wholesaler","retailer","manufacturer"],"");
+SC(15,"{C} buys from manufacturers and sells to restaurants and hospitals, not the public. {C} is a:","Sells to organizations.","wholesaler",["retailer","broker","category killer"],"");
+SC(15,"A farmer sells vegetables straight to customers at a market. This is a:","No middle links.","direct channel",["indirect channel","supply chain","selective channel"],"");
+SC(15,"{C}'s sellers earn commission on their own sales and on sales by people they recruit. This is:","Recruiting downlines.","multilevel marketing",["telemarketing","direct mail","social commerce"],"");
+SC(15,"{C} opens a store in a mall for only two months to test the market. This is a:","Temporary store.","pop-up store",["category killer","outlet store","warehouse club"],"");
+SC(15,"{C} runs a TV ad, an Instagram campaign and an in-store display, all with the same message and look. This is:","All tools, one message.","integrated marketing communication",["publicity","the promotion mix","price lining"],"");
+SC(15,"A local newspaper writes a free story about {C}'s charity fundraiser. This is:","Free media coverage.","publicity",["advertising","sales promotion","direct marketing"],"");
+SC(15,"{C} hands out free samples of a new juice at the grocery store. This is:","Short-term boost.","sales promotion",["publicity","personal selling","public relations"],"");
+SC(15,"A salesperson at {C} asks, 'How will you be paying for that today?' This is a:","Testing if they'll buy.","trial close",["follow-up","approach","presentation"],"");
+SC(15,"A salesperson at {C} calls a week after the sale to check the installation went well. This step is the:","After the sale.","follow-up",["close","approach","presentation"],"");
+SC(15,"{C} challenges customers to post a video with its product; the videos spread to millions of viewers. This is:","Spreads person to person.","viral marketing",["direct mail","telemarketing","price leadership"],"");
+SC(15,"{C} mails catalogues directly to customers' homes to get orders. This is:","Direct link to buyers.","direct marketing",["publicity","personal selling","public relations"],"");
+SC(15,"{C} sells expensive equipment to a few large companies. Its main promotional tool should be:","Big B2B buyers.","personal selling",["mass advertising","coupons","publicity"],"");
+
+/* CH 16 */
+SC(16,"{N} enters every sale into {C}'s system each day but doesn't analyze any of it. {N} is doing:","Just recording.","bookkeeping",["auditing","managerial accounting","tax accounting"],"");
+SC(16,"{C}'s accountant prepares cost reports to help managers decide which product line to cut. This is:","For insiders.","managerial accounting",["financial accounting","auditing","tax accounting"],"");
+SC(16,"{C} prepares statements for its investors and its bank. This is:","For outsiders.","financial accounting",["managerial accounting","bookkeeping","tax accounting"],"");
+SC(16,"An outside firm reviews {C}'s records before its annual report is released. This is:","Checking the books.","an independent audit",["managerial accounting","bookkeeping","tax planning"],"");
+SC(16,"{N} works for an accounting firm that serves 40 different small businesses. {N} is a:","Many clients.","public accountant",["private accountant","bookkeeper","internal auditor"],"");
+SC(16,"{N} works only for {C}, preparing its books and reports. {N} is a:","One employer.","private accountant",["public accountant","external auditor","tax consultant"],"");
+SC(16,"{C} buys $20,000 of equipment and pays cash. What happens to total assets?","One asset up, one down.","they stay the same",["they rise by $20,000","they fall by $20,000","they double"],"Equipment +$20,000, cash −$20,000.");
+SC(16,"{C} borrows $50,000 from a bank. What happens on the balance sheet?","Both sides of the equation.","assets and liabilities both rise",["assets rise, equity falls","only liabilities rise","only assets rise"],"Cash +$50,000, notes payable +$50,000.");
+SC(16,"Customers owe {C} $8,000 for goods they bought on credit. This $8,000 is:","Owed to {C}.","accounts receivable",["accounts payable","retained earnings","notes payable"],"A current asset.");
+SC(16,"{C} owes a supplier $5,000 for goods bought on credit. This $5,000 is:","{C} owes it.","accounts payable",["accounts receivable","owners' equity","revenue"],"A current liability.");
+SC(16,"{C} owns a patent on a new design. On the balance sheet, this is a(n):","Valuable but not physical.","intangible asset",["current asset","liability","expense"],"");
+SC(16,"{C} has a 25-year mortgage on its building. This is a:","Due over many years.","long-term liability",["current liability","current asset","fixed asset"],"");
+SC(16,"{C} kept $40,000 of last year's profit in the business instead of paying it out. This is:","Kept profits.","retained earnings",["dividends","revenue","accounts receivable"],"");
+SC(16,"{C}'s delivery truck loses value each year. {C} records this as:","Spreading the cost.","depreciation",["a liability","revenue","retained earnings"],"");
+SC(16,"A bank wants to know if {C} can pay its short-term debts. Which ratio should it check first?","Short-term ability to pay.","the current ratio",["earnings per share","return on equity","inventory turnover"],"");
+SC(16,"An investor wants to know how much profit {C} earned for each common share. Which ratio?","Per share.","earnings per share",["current ratio","debt-to-equity ratio","acid-test ratio"],"");
+SC(16,"A lender worries {C} relies too much on borrowed money. Which ratio should it check?","Debt vs owners' money.","debt-to-owners'-equity",["return on sales","earnings per share","inventory turnover"],"");
+SC(16,"{C} shows a profit, but can't pay suppliers because customers pay months late. {C} has a:","Profit isn't cash.","cash flow problem",["solvency surplus","depreciation problem","high current ratio"],"");
+SC(16,"{C} sells some old equipment for cash. On the cash flow statement, this is a(n) ________ activity.","Long-term assets.","investing",["operating","financing","payroll"],"");
+SC(16,"{C} takes out a new bank loan. On the cash flow statement, this is a(n) ________ activity.","Raising money.","financing",["operating","investing","auditing"],"");
+SC(16,"{C} collects cash from customers for this month's sales. On the cash flow statement, this is a(n) ________ activity.","Running the business.","operating",["investing","financing","capital"],"");
+SC(16,"A local food bank reports that it ended the year with more money than it spent. It reports a:","Non-profit term.","surplus",["net profit","dividend","capital gain"],"");
+SC(16,"{C} wants to show what it owns and owes on December 31. It prepares a(n):","Snapshot on a date.","balance sheet",["income statement","cash flow statement","budget"],"");
+SC(16,"{C} wants to show its revenues and expenses for the whole year. It prepares a(n):","Over a period.","income statement",["balance sheet","trial balance","ledger"],"");
+
+/* CH 17 */
+SC(17,"{C} has a great product but runs out of money in its first year because it started with too little funding. This is:","Not enough money to start.","undercapitalization",["poor expense control","leverage","factoring"],"");
+SC(17,"{C} predicts next year's revenues and expenses month by month. This is a:","One year or less.","short-term forecast",["long-term forecast","capital budget","sinking fund"],"");
+SC(17,"{C} plans how to pay for a new building and equipment over the next few years. This is a:","Big asset purchases.","capital budget",["cash budget","operating budget","short-term forecast"],"");
+SC(17,"{C} compares actual monthly spending with its budget and finds it overspent on travel. This is:","Checking against the plan.","financial control",["forecasting","factoring","leverage"],"");
+SC(17,"{C} receives supplies now and pays the supplier 30 days later. This is:","Buy now, pay later.","trade credit",["factoring","commercial paper","a term loan"],"");
+SC(17,"{C} sells its unpaid customer invoices to a company that will collect them. This is:","Selling receivables.","factoring",["pledging","trade credit","a line of credit"],"");
+SC(17,"A bank agrees to lend {C} up to $50,000 whenever needed, but doesn't guarantee it. This is a:","Not guaranteed.","line of credit",["revolving credit agreement","term loan","commercial paper"],"");
+SC(17,"{C} pays the bank a fee so the money is guaranteed to be available when needed. This is a:","Guaranteed, for a fee.","revolving credit agreement",["line of credit","trade credit","sinking fund"],"");
+SC(17,"{C}, a huge corporation, raises $5 million for 90 days by selling unsecured notes. This is:","Short-term IOUs.","commercial paper",["a debenture bond","a term loan","trade credit"],"");
+SC(17,"{C} borrows $200,000 and repays it in monthly instalments over five years. This is a:","Instalments.","term-loan agreement",["line of credit","commercial paper","factoring deal"],"");
+SC(17,"{C} uses its warehouse as collateral to get a loan. This is a:","Backed by property.","secured loan",["unsecured loan","line of credit","trade credit"],"");
+SC(17,"A bank checks {C}'s cash flow to see if it can pay its bills. Which of the 4 Cs is this?","Able to pay.","capacity",["character","capital","conditions"],"");
+SC(17,"A bank looks at how long {C} has been in business and checks its references. Which of the 4 Cs?","Track record.","character",["capacity","conditions","capital"],"");
+SC(17,"A bank considers rising interest rates and a slowdown in {C}'s industry. Which of the 4 Cs?","Outside factors.","conditions",["capital","character","capacity"],"");
+SC(17,"{C} sells shares to the public for the very first time. This is a(n):","First public sale.","initial public offering",["stock split","bond issue","secondary offering"],"");
+SC(17,"{C} issues bonds backed only by its strong reputation, with no collateral. These are:","Unsecured.","debenture bonds",["mortgage bonds","junk bonds","green bonds"],"");
+SC(17,"{C} sets aside money each year so it can repay its bonds when they mature. This is a:","Saving to repay.","sinking fund",["capital budget","line of credit","dividend"],"");
+SC(17,"Interest rates fall, so {C} pays off its 8% bonds early and issues new ones at 5%. The old bonds were:","Paid off early.","callable",["convertible","cumulative","secured"],"");
+SC(17,"{C} reinvests its profits in a new factory instead of paying dividends. It is using:","Kept profits.","retained earnings",["venture capital","commercial paper","trade credit"],"");
+SC(17,"A start-up gives investors 30% ownership in exchange for $2 million. This funding is:","Start-up investors.","venture capital",["a term loan","trade credit","commercial paper"],"");
+SC(17,"{C} borrows at 5% to fund a project that earns 12%. This is:","Borrowing to earn more.","leverage",["factoring","equity financing","a sinking fund"],"");
+SC(17,"{N} owns {C} shares that get dividends first but have no vote. {N} owns:","Paid first, no vote.","preferred stock",["common stock","bonds","commercial paper"],"");
+SC(17,"{N} wants to vote at {C}'s annual meeting to elect the board. {N} needs:","Voting shares.","common stock",["preferred stock","debenture bonds","commercial paper"],"");
+SC(17,"{C} skipped its preferred dividend last year and must pay it before any common dividends. The preferred stock is:","Piles up.","cumulative",["callable","convertible","secured"],"");
+SC(17,"{C}'s owners choose a bank loan over selling shares because they don't want to share control. They chose:","Borrowing keeps control.","debt financing",["equity financing","venture capital","an IPO"],"");
+
+/* CH 18 */
+SC(18,"{N} trades guitar lessons for car repairs instead of paying money. This is:","No money.","bartering",["factoring","short selling","leverage"],"");
+SC(18,"A country's money loses value so fast that nobody trusts it. Which standard of money is missing?","Value people agree on.","stability",["portability","divisibility","durability"],"");
+SC(18,"{N} had $60,000 in a savings account and $40,000 in a mutual fund at a bank that failed. What does CDIC cover?","Deposits only.","the $60,000 savings only",["both, $100,000 total","the mutual fund only","neither of them"],"CDIC doesn't cover mutual funds.");
+SC(18,"{N} wants a safe savings product locked in for two years with guaranteed interest. {N} should choose a:","Locked in, guaranteed.","GIC",["growth stock","penny stock","margin account"],"");
+SC(18,"{N} wants a non-profit financial co-op owned by its members. {N} should join a:","Member-owned.","credit union",["chartered bank","brokerage firm","pension fund"],"");
+SC(18,"{N}'s paycheque goes straight into their bank account every two weeks. This is:","Money in.","direct deposit",["direct payment","a smart card","a cheque"],"");
+SC(18,"{N}'s phone bill is automatically paid from their account each month. This is:","Money out, preauthorized.","direct payment",["direct deposit","factoring","a debit card"],"");
+SC(18,"{N} invests through an app like Wealthsimple. This is an example of:","Tech + finance.","fintech",["bartering","underwriting","factoring"],"");
+SC(18,"An investment bank buys {C}'s entire new share issue at a discount, then resells it to investors. This is:","Buys the whole issue.","underwriting",["short selling","factoring","margin buying"],"");
+SC(18,"Before buying {C}'s new shares, {N} reads the document describing {C}'s finances. This document is a:","Info for buyers.","prospectus",["balance sheet","stock quotation","bond rating"],"");
+SC(18,"{N} buys {C} shares from another investor on the TSX. This trade happens in the:","Investor to investor.","secondary market",["primary market","OTC market","money market"],"");
+SC(18,"{N} is 22 and wants their money to grow over the next 40 years. The best fit is:","Long time, more risk.","growth stocks",["government bonds","a savings account","GICs"],"");
+SC(18,"{N} is retired and wants steady income with low risk. The best fit is:","Safe income.","government bonds",["penny stocks","growth stocks","buying on margin"],"");
+SC(18,"{N} spreads money across stocks, bonds, a GIC and an international fund. This is:","Spreading risk.","diversification",["leverage","short selling","speculation"],"");
+SC(18,"{N} may need the money next month for a car repair. Which investment criterion matters most?","Getting cash back fast.","liquidity",["duration","yield","tax consequences"],"");
+SC(18,"Stock prices have been rising for months. This is a:","Bulls charge up.","bull market",["bear market","primary market","OTC market"],"");
+SC(18,"{N} expects {C}'s share price to drop, so sells borrowed shares now. This is:","Betting on a fall.","short selling",["buying on margin","diversifying","dollar-cost averaging"],"");
+SC(18,"{N} borrows money from a broker to buy more shares than they could afford. This is:","Borrowing to buy.","buying on margin",["short selling","underwriting","diversifying"],"");
+SC(18,"{N} wants to match the overall market's return with low fees. The best choice is a(n):","Match the index.","index fund",["load fund","penny stock","closed-end fund"],"");
+SC(18,"{N} wants a diversified fund they can buy and sell any time during the trading day. The best choice is a(n):","Trades all day.","ETF",["mutual fund","GIC","pension fund"],"");
+SC(18,"Interest rates jump, and {N}'s existing bonds lose market value. This shows that bond prices:","Opposite directions.","move opposite to interest rates",["rise with interest rates","never change","depend only on dividends"],"");
+SC(18,"{N} uses an app that automatically builds and rebalances a portfolio using algorithms. This is a:","Automated advice.","robo-advisor",["stockbroker","investment banker","securities commission"],"");
+SC(18,"A huge pension fund buys millions of {C}'s shares. The pension fund is a(n):","Big organization investing.","institutional investor",["day trader","stockbroker","underwriter"],"");
+SC(18,"{N} buys shares of a small company not listed on any major exchange, through a broker network. This is the:","Off the exchanges.","over-the-counter market",["primary market","TSX","Montreal Exchange"],"");
+SC(18,"{N} is unsure who regulates the sale of {C}'s new shares in Ontario. It is the:","Provincial regulator.","Ontario Securities Commission",["Bank of Canada","CDIC","Minister of Finance"],"");
+
 const OV={
 h3:{w:["open communication and team feedback","a hierarchy of needs for each worker","participative management and shared goals"]},
 h4:{w:["creative design studios with flexible tasks","research labs where every project is new","senior executive teams making big decisions"]},
@@ -1065,6 +1298,63 @@ h57:{r:"four groups that faced past discrimination",w:["union members and part-t
 };
 for(const k in OV4){OV[k]=Object.assign(OV[k]||{},OV4[k])}
 
+const OV5={
+h535:{w:["another, bigger pay raise next year","a nicer office and better parking","clearer company rules and policies"]},
+h536:{w:["highly motivated to work much harder","ready to move to self-actualization","eager to take on more responsibility"]},
+h541:{w:["esteem needs","social needs","safety needs"],r:"self-actualization"},
+h552:{w:["equity theory","expectancy theory","goal-setting theory"]},
+h555:{w:["higher productivity overall","fewer grievances filed","stronger employee loyalty"]},
+h557:{w:["task identity","skill variety","job autonomy"]},
+h558:{w:["job specification","job description list","staffing forecast"]},
+h563:{w:["journeymen","apprentice workers","core employees"]},
+h565:{w:["employment test","initial interview","orientation session"]},
+h574:{w:["communicate the standards","evaluate performance again","discuss the results again"]},
+h578:{w:["soft benefits plan","statutory benefits","gain-sharing plan"]},
+h585:{w:["laws ban flextime in all factories","workers there prefer fixed hours","it costs too much to track hours"]},
+h592:{w:["binding arbitration","union certification","conciliation"]},
+h603:{w:["a court injunction","binding arbitration","a management lockout"]},
+h613:{w:["mass production of goods","price leadership","the selling era approach"]},
+h614:{w:["mass marketing","environmental scanning","target marketing"]},
+h626:{w:["consumer market","retail consumer market","non-profit market"]},
+h632:{w:["mass marketing","niche marketing","relationship selling"]},
+h641:{w:["product line","product mix","core product only"]},
+h647:{w:["high-low pricing","skimming pricing","price lining strategy"]},
+h648:{w:["captive pricing","price lining","target costing"],r:"psychological pricing"},
+h654:{w:["cost-based pricing","captive product pricing","price lining strategy"]},
+h661:{w:["telemarketing","direct mail marketing","social commerce"]},
+h663:{w:["publicity","the promotion mix","personal selling"],r:"IMC"},
+h678:{w:["assets rise and equity falls","only liabilities rise","only assets rise"]},
+h687:{w:["return on sales","earnings per share","inventory turnover"],r:"debt to equity"},
+h698:{w:["forecasting","factoring","budget planning"]},
+h702:{w:["line of credit","trade credit account","sinking fund"]},
+h709:{w:["stock split","bond issue","secondary offering"],r:"IPO"},
+h722:{w:["both, for $100,000 total","only the mutual fund","neither account"]},
+h740:{w:["rise along with interest rates","never change once issued","depend only on dividends paid"]},
+h742:{w:["day trader","retail stockbroker","underwriter"]},
+h743:{w:["primary market","Toronto Stock Exchange","Montreal Exchange"],r:"OTC market"},
+h744:{w:["Bank of Canada","CDIC","Minister of Finance"],r:"Ontario Securities Commission"},
+};
+for(const k in OV5){OV[k]=Object.assign(OV[k]||{},OV5[k])}
+
+const OV6={
+h536:{w:["highly motivated to work much harder","ready to move toward self-actualization","eager to take on much more responsibility"]},
+h541:{w:["esteem and recognition","social belonging","safety and security"]},
+h557:{w:["task identity","skill variety","worker autonomy"]},
+h558:{w:["job specification","job description","staffing forecast plan"]},
+h565:{w:["employment testing","initial job interview","orientation session"]},
+h574:{w:["communicate the standards","evaluate performance again","discuss results with the team"]},
+h578:{w:["soft benefits package","statutory benefits","gain-sharing plan"]},
+h603:{w:["a court-ordered injunction","binding arbitration","a management lockout"]},
+h613:{w:["mass production of goods","price leadership by rivals","the selling era approach"]},
+h614:{r:"CRM",w:["mass marketing","niche marketing","test marketing"]},
+h626:{r:"B2B market",w:["consumer market","retail market","non-profit market"]},
+h648:{w:["captive pricing","price lining","demand-based pricing"]},
+h678:{w:["assets rise and equity falls","only liabilities go up","only assets go up"]},
+h702:{w:["line of credit","trade credit account","secured term loan"]},
+h742:{w:["day trader","retail stockbroker","investment underwriter"]},
+h744:{w:["Bank of Canada","Canada Deposit Insurance Corp.","Minister of Finance"]},
+};
+for(const k in OV6){OV[k]=Object.assign(OV[k]||{},OV6[k])}
 for(const b of B){const o=OV[b.id];if(o){if(o.w)b.w=o.w;if(o.r)b.r=o.r}}
 /* ---------- build question pool ---------- */
 function genGloss(c){const list=G[c];const [t,d]=pick(list);const others=list.filter(x=>x[0]!==t);const ws=shuf(others).slice(0,3);
@@ -1092,20 +1382,23 @@ function build(chs,n,onlyMiss){
    else if(id[0]=="m"){const m=M.find(x=>"m"+x[1]==id);if(m&&chs.includes(m[0]))add(mathOK(m))}
    else if(id[0]=="g"){const cc=+id.slice(1,3);if(chs.includes(cc))add(glossOK(cc))}}
   return shuf(out).map(materialize)}
- const byC=chs.map(c=>shuf(B.filter(x=>x.c==c)).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0)));const hand=[];
+ const scen=style=="scen",isS=x=>x.s||/\{N\}|\{C\}/.test(x.q);const base=B.filter(x=>chs.includes(x.c)&&(!scen||isS(x)));
+ const byC=chs.map(c=>shuf(base.filter(x=>x.c==c)).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0)));const hand=[];
  for(let i=0;byC.some(l=>i<l.length);i++)for(const l of shuf(byC))if(i<l.length)hand.push(l[i]);
- const nHand=Math.round(n*.72),nMath=Math.max(1,Math.round(n*.1));
+ const nMath=Math.max(1,Math.round(n*.1)),nHand=scen?n-nMath:Math.round(n*.72);
  let k=0;while(out.length<nHand&&k<hand.length)add(hand[k++]);
  const ms=shuf(M.filter(m=>chs.includes(m[0])));for(const m of ms){if(out.length>=nHand+nMath)break;add(mathOK(m))}
- let guard=0;while(out.length<n&&guard++<400){add(glossOK(pick(chs)))}
+ let guard=0;while(!scen&&out.length<n&&guard++<400){add(glossOK(pick(chs)))}
  while(out.length<n&&k<hand.length)add(hand[k++]);
  return shuf(out).slice(0,n).map(materialize)}
 /* ---------- UI ---------- */
 const el=id=>document.getElementById(id);
-let sel=new Set(Object.keys(CH).map(Number)),len=20,round=[],idx=0,res=[],answered=false;
+let style="mix";let sel=new Set(Object.keys(CH).map(Number)),len=20,round=[],idx=0,res=[],answered=false;
 function chips(){el("chips").innerHTML="";for(const c of Object.keys(CH).map(Number)){const b=document.createElement("button");b.className="chip";b.style.setProperty("--c",CH[c][1]);b.setAttribute("aria-pressed",sel.has(c));b.innerHTML='<span class="dot"></span><span><b></b><small></small></span>';b.querySelector("b").textContent="Ch. "+c;b.querySelector("small").textContent=CH[c][0];b.onclick=()=>{sel.has(c)?sel.delete(c):sel.add(c);chips()};el("chips").appendChild(b)}
  el("start").disabled=!sel.size;el("missBtn").textContent=`Retry my misses (${S.miss.length})`;el("missBtn").disabled=!S.miss.length}
 function lens(){el("lens").innerHTML="";for(const n of [10,20,30,50,100]){const b=document.createElement("button");b.className="seg";b.textContent=n==100?"100 (exam mode)":n;b.setAttribute("aria-pressed",n==len);b.onclick=()=>{len=n;lens()};el("lens").appendChild(b)}}
+function styles(){el("styles").innerHTML="";for(const [k,t] of [["mix","Mixed"],["scen","Scenarios only"]]){const b=document.createElement("button");b.className="seg";b.textContent=t;b.setAttribute("aria-pressed",style==k);b.onclick=()=>{style=k;styles()};el("styles").appendChild(b)}
+ const nS=B.filter(x=>x.s||/\{N\}|\{C\}/.test(x.q)).length;el("styleNote").textContent=style=="scen"?`Every question is a real-world situation ("${pick(NAMES)} at ${pick(COS)}...") where you pick the concept, like the actual exam. ${nS}+ scenarios plus number problems.`:"A mix of scenarios, definitions, steps and number problems."}
 el("allOn").onclick=()=>{sel=new Set(Object.keys(CH).map(Number));chips()};el("allOff").onclick=()=>{sel.clear();chips()};
 function show(v){for(const s of ["setup","quiz","results"])el(s).style.display=s==v?"block":"none";window.scrollTo({top:0})}
 function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;round=build(chs,len,onlyMiss);if(!round.length)return;idx=0;res=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);show("quiz");track();render()}
@@ -1134,7 +1427,7 @@ function finish(){clearInterval(tick);const secs=Math.round((Date.now()-t0)/1000
  show("results")}
 el("again").onclick=()=>begin(false);el("retryMiss").onclick=()=>begin(true);el("toSetup").onclick=()=>{show("setup");chips()};
 document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block")return;if(/^[1-4]$/.test(e.key)&&!answered){choose(+e.key-1)}else if((e.key=="p"||e.key=="P")&&!answered){el("plainBtn").click()}else if(e.key=="Enter"&&answered&&document.activeElement.id!="quit"){e.preventDefault();el("next").click()}});
-chips();lens();
+chips();lens();styles();
 }
 </script>
 </body></html>
