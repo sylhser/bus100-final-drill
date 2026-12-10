@@ -2093,7 +2093,7 @@ function genGloss(c){const list=G[c];const [t,d]=pick(list);const others=list.fi
  if(Math.random()<.5)return{id:"g"+c+"d"+t,c,q:`Which term matches this description: “${d}”?`,p:"Pick the word that means this.",r:t,w:ws.map(x=>x[0]),e:`${t}: ${d}.`};
  return{id:"g"+c+"t"+t,c,q:`${t} is best described as:`,p:`What does “${t}” mean?`,r:d,w:ws.map(x=>x[1]),e:`${t}: ${d}.`}}
 function genMath(m){const o=m[2]();return{id:"m"+m[1],c:m[0],q:o.q,p:o.p,r:o.r,w:uniq(o.r,o.w),e:o.e}}
-function materialize(x){const N=pick(NAMES),C=pick(COS);const r=fill(x.r,N,C);const opts=shuf([r,...uniq(x.r,x.w).map(o=>fill(o,N,C))]);return{...x,r,q:fill(x.q,N,C),p:fill(x.p||"",N,C),e:fill(x.e||"",N,C),opts,ans:opts.indexOf(r)}}
+function materialize(x){const N=pick(NAMES),C=pick(COS);const r=fill(x.r,N,C);const opts=shuf([r,...uniq(x.r,x.w).map(o=>fill(o,N,C))]);return{...x,base:x.base||x,r,q:fill(x.q,N,C),p:fill(x.p||"",N,C),e:fill(x.e||"",N,C),opts,ans:opts.indexOf(r)}}
 
 /* ---------- storage ---------- */
 const KEY="bus100drill.v1";let S={miss:[],seen:{}};
@@ -2273,7 +2273,7 @@ function styles(){el("styles").innerHTML="";for(const [k,t] of [["mix","Mixed"],
  const nS=B.filter(x=>x.s).length;el("styleNote").textContent=style=="scen"?`Every question is a real-world situation ("${pick(NAMES)} at ${pick(COS)}...") where you pick the concept, like the actual exam. ${nS} scenarios with no giveaway words, plus number problems.`:"A mix of scenarios, definitions, steps and number problems."}
 el("allOn").onclick=()=>{sel=new Set(Object.keys(CH).map(Number));chips()};el("allOff").onclick=()=>{sel.clear();chips()};
 function show(v){go(v)}
-function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;startRound(build(chs,len,onlyMiss))}
+function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;run(()=>build(chs,len,onlyMiss))}
 el("start").onclick=()=>begin(false);el("missBtn").onclick=()=>begin(true);
 let t0=0,tick=null;const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function clock(){if(!t0)return;const s=Math.round((Date.now()-t0)/1000),n=round.length;el("count").textContent=`${idx+1} of ${n} · ${mmss(s)}`+(n>=100?` / ${n}:00`:"")}
@@ -2305,10 +2305,10 @@ el("quit").onclick=()=>{round=round.slice(0,idx+(answered?1:0));if(!round.length
 function finish(){clearInterval(tick);const secs=Math.round((Date.now()-t0)/1000);const n=round.length,c=res.filter(Boolean).length;el("score").textContent=Math.round(c/n*100)+"%";el("sumline").textContent=`${c} of ${n} correct in ${mmss(secs)}`+(n>=100?` (exam pace is 100:00 for 100 questions; you ${secs<=6000?"finished in time":"went over"}).`:".")+(lucky.filter(Boolean).length?` ${lucky.filter(Boolean).length} of those were guesses.`:"")+" Every new round builds a different set.";
  const by={};round.forEach((x,i)=>{by[x.c]=by[x.c]||[0,0];by[x.c][1]++;if(res[i])by[x.c][0]++});
  el("bars").innerHTML="";for(const k of Object.keys(by)){const [a,t]=by[k],p=Math.round(a/t*100);const r=document.createElement("div");r.className="bar";r.style.setProperty("--c",CH[k][1]);r.innerHTML='<span></span><i><span></span></i><em></em>';r.firstChild.textContent=`Ch. ${k} (${a}/${t})`;r.children[1].firstChild.style.width=p+"%";r.lastChild.textContent=p+"%";el("bars").appendChild(r)}
- const ms=round.filter((_,i)=>!res[i]||lucky[i]);el("missHead").style.display=ms.length?"block":"none";el("retryMiss").disabled=!S.miss.length;el("missList").innerHTML="";
+ const ms=round.filter((_,i)=>!res[i]||lucky[i]);el("missHead").style.display=ms.length?"block":"none";el("retryMiss").disabled=!ms.length;el("toSetup").textContent=backLabel();el("missList").innerHTML="";
  for(const x of ms){const d=document.createElement("div");d.className="miss";d.style.setProperty("--c",CH[x.c][1]);d.innerHTML='<p><b></b></p><p class="y"></p><p class="a"></p>';d.children[0].firstChild.textContent=x.q;d.children[1].textContent=(x.pick&&x.pick==x.r?"You guessed: ":"You picked: ")+(x.pick||"(skipped)");d.children[2].textContent="Answer: "+x.r;d.appendChild(whyBox(x,x.pick,false));el("missList").appendChild(d)}
  show("results")}
-el("again").onclick=()=>begin(false);el("retryMiss").onclick=()=>begin(true);el("toSetup").onclick=()=>{show("setup");chips()};
+el("again").onclick=()=>run(lastFn,true);el("retryMiss").onclick=()=>{const ms=round.filter((_,i)=>!res[i]||lucky[i]);if(ms.length)startRound(shuf(ms.map(x=>materialize(x.base||x))))};el("toSetup").onclick=()=>go(lastBack);
 document.addEventListener("keydown",e=>{if(el("cards").style.display=="block"&&el("cPlay").style.display=="block"){if(e.key==" "&&el("cFlipRow").style.display!="none"){e.preventDefault();cardFlip()}else if(el("cRateRow").style.display!="none"){if(e.key=="1")cardRate(false);else if(e.key=="2")cardRate(true)}return}
  if(el("quiz").style.display!="block")return;const k=e.key.toLowerCase();if(!answered&&conf&&(k=="s"||k=="g")){setConf(k=="s"?"sure":"guess");return}
  if(mode=="loud"&&!answered){if(k=="r"&&!el("revealBtn").disabled&&el("loud").style.display!="none")el("revealBtn").click();else if(el("selfRow").style.display=="flex"){if(k=="y")el("gotIt").click();else if(k=="n")el("missedIt").click()}return}
@@ -2318,10 +2318,13 @@ S.tp=S.tp||{};S.fc=S.fc||{};
 let mode="pick",conf=false,cf=null,lucky=[];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const VIEWS=["setup","quiz","results","learn","mix","ratios","cards","prog"];
-function go(v){for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
+function go(v){if(v!="quiz"&&v!="results")curView=v;for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
  for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
  if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();window.scrollTo({top:0})}
 for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
+let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
+function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
+function backLabel(){return lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
 function startRound(r){if(!r.length)return;round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
 
 /* custom pools */
@@ -2334,8 +2337,8 @@ function poolRound(items,mathKeys,n){const norm=t=>t.toLowerCase().replace(/[^a-
  return shuf(out).slice(0,n).map(materialize)}
 const topicItems=ids=>B.filter(b=>ids.includes(b.t));
 const topicMath=ids=>Object.keys(MATH_TOPIC).filter(k=>ids.includes(MATH_TOPIC[k]));
-function quizTopics(ids,n){startRound(poolRound(topicItems(ids),topicMath(ids),n))}
-function quizChapter(c,n,scenOnly){startRound(poolRound(B.filter(b=>b.c==c&&(!scenOnly||b.s)),M.filter(m=>m[0]==c).map(m=>m[1]),n))}
+function quizTopics(ids,n){run(()=>poolRound(topicItems(ids),topicMath(ids),n))}
+function quizChapter(c,n,scenOnly){run(()=>poolRound(B.filter(b=>b.c==c&&(!scenOnly||b.s)),M.filter(m=>m[0]==c).map(m=>m[1]),n))}
 const tpStat=id=>S.tp[id]||[0,0];
 const statTxt=id=>{const [a,t]=tpStat(id);return t?`You: ${a}/${t} right (${Math.round(a/t*100)}%)`:"Not tried yet"};
 
@@ -2358,7 +2361,7 @@ const mixSel=new Set(Object.keys(CH).map(Number));
 function mixCard(m){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[m.c][1]);
  d.innerHTML='<h3></h3><table class="mx"></table><div class="tell"><b>How to tell</b><span></span></div><div class="tools"><button class="small pri">Drill this group</button></div>';
  d.querySelector("h3").textContent=m.t;for(const [t,x] of m.rows){const tr=document.createElement("tr");tr.innerHTML="<td></td><td></td>";tr.children[0].textContent=cap(t);tr.children[1].textContent=x;d.querySelector("table").appendChild(tr)}
- d.querySelector(".tell span").textContent=m.tell;d.querySelector("button").onclick=()=>startRound(mixRound([m],10));return d}
+ d.querySelector(".tell span").textContent=m.tell;d.querySelector("button").onclick=()=>run(()=>mixRound([m],10));return d}
 function mixView(){chRow(el("mChips"),c=>mixSel.has(c),c=>{mixSel.has(c)?mixSel.delete(c):mixSel.add(c);mixView()});
  const box=el("mBody");box.innerHTML="";for(const m of MIX.filter(m=>mixSel.has(m.c)))box.appendChild(mixCard(m))}
 const nk=s=>s.toLowerCase().replace(/^(a|an|the)\s+/,"").replace(/\s+(theory|management)$/,"").replace(/s$/,"");
@@ -2371,7 +2374,7 @@ function mixRound(groups,n){const items=[],gen=[];
  const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const seen=new Set(),out=[];
  for(const x of [...shuf(items),...shuf(gen)]){if(out.length>=n)break;const k=norm(x.q);if(seen.has(k))continue;seen.add(k);out.push(x)}
  return shuf(out).map(materialize)}
-el("mixDrill").onclick=()=>startRound(mixRound(MIX.filter(m=>mixSel.has(m.c)),20));
+el("mixDrill").onclick=()=>{const g=MIX.filter(m=>mixSel.has(m.c));run(()=>mixRound(g,20))};
 
 /* RATIOS */
 function formCard(f){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[f.c][1]);
@@ -2382,7 +2385,7 @@ function formCard(f){const d=document.createElement("div");d.className="tcard";d
   t.children[0].onclick=()=>{a.style.display="block";t.children[0].style.display="none"};t.children[1].onclick=fill;fill();ex.append(p,a,t);d.appendChild(ex)}
  return d}
 function ratios(){const box=el("rBody");box.innerHTML="";for(const c of [16,15,17,18,12]){const fs=FORM.filter(f=>f.c==c);if(!fs.length)continue;const h=document.createElement("h2");h.textContent=`Ch. ${c}: ${CH[c][0]}`;box.appendChild(h);for(const f of fs)box.appendChild(formCard(f))}}
-el("mathDrill").onclick=()=>startRound(poolRound([],M.map(m=>m[1]),20));
+el("mathDrill").onclick=()=>run(()=>poolRound([],M.map(m=>m[1]),20));
 
 /* FLASHCARDS */
 const fcSel=new Set(Object.keys(CH).map(Number));let fcDir="def",fq=[],fcur=null,fstats={n:0,again:0},fcSeen=new Set();
@@ -2404,7 +2407,7 @@ el("cStart").onclick=cardStart;el("cFlip").onclick=cardFlip;el("cAgain").onclick
 function weakIds(){const tried=Object.keys(TOPIC).filter(id=>tpStat(id)[1]>=2).map(id=>({id,a:tpStat(id)[0]/tpStat(id)[1]})).sort((x,y)=>x.a-y.a);return tried.filter(x=>x.a<0.8).slice(0,4).map(x=>x.id)}
 function weakRound(){const ids=weakIds();const miss=S.miss.filter(id=>id[0]=="h").map(id=>B.find(b=>b.id==id)).filter(Boolean);
  if(!ids.length&&!miss.length){el("progNote").textContent="Answer at least a couple of questions per topic first (one 20-question round is enough), then I can find your weak spots.";go("prog");return}
- const items=[...topicItems(ids),...miss];startRound(poolRound(items,topicMath(ids),20))}
+ const items=[...topicItems(ids),...miss];run(()=>poolRound(items,topicMath(ids),20))}
 el("weakBtn2").onclick=weakRound;
 let resetArm=false;el("resetBtn").onclick=()=>{if(!resetArm){resetArm=true;el("resetBtn").textContent="Tap again to erase all stats";setTimeout(()=>{resetArm=false;el("resetBtn").textContent="Reset my stats"},4000);return}S.tp={};S.fc={};S.miss=[];S.seen={};save();resetArm=false;el("resetBtn").textContent="Reset my stats";prog()};
 function prog(){const box=el("pBody");box.innerHTML="";const w=weakIds();el("progNote").textContent=w.length?"Weakest right now: "+w.map(id=>TOPIC[id].t).join(", ")+".":"";
