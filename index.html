@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUS 100 Final Drill</title>
+<meta name="claude:search" content="A practice quiz app for an intro business course final exam covering chapters 11 to 18: motivation, HR, unions, accounting, marketing, finance and investing. Each round builds a new random set of multiple-choice questions, with a plain-words button, instant explanations, randomized number problems and a retry-my-misses mode. Styled like a transit map, with each chapter as a coloured line.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm coach, quick and clear, no fluff
+   IDEA: a transit map; each chapter is a coloured line, each question a station
+   PICTURE: the live quiz card with a station-line progress track
+   COLOUR and TYPE: white ground, metro line colours per chapter, black ink; Figtree 800/400
+   LAYOUT: one centered column, setup then quiz card then results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#eef1f5);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f6f7f9,#161b24);--ok:#00a05a;--bad:#e6261f;--blue:#0a5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+
+<style>
+header h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:var(--mute)}
+.rail{height:10px;border-radius:6px;margin:18px 0 4px;background:linear-gradient(90deg,#e6261f 0 12.5%,#0a5cff 12.5% 25%,#ffb400 25% 37.5%,#00a05a 37.5% 50%,#8e44d6 50% 62.5%,#ff6b9a 62.5% 75%,#1aa6b7 75% 87.5%,#7a5230 87.5%)}
+</style>
+<header>
+<h1>BUS 100 Final Drill</h1>
+<p>Chapters 11–18. Every round is a new random mix, worded like the textbook, with a plain-words button when the wording gets heavy.</p>
+<div class="rail" aria-hidden="true"></div>
+</header>
+
+<style>
+#setup h2,#results h2{font-size:22px;margin:22px 0 10px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);text-align:left}
+.chip .dot{width:18px;height:18px;border-radius:50%;border:4px solid var(--c);background:var(--bg);flex:none}
+.chip[aria-pressed=true]{border-color:var(--c)}.chip[aria-pressed=true] .dot{background:var(--c)}
+.chip b{display:block;font-size:14px}.chip small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.seg{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600}
+.seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{min-height:52px;padding:10px 22px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+.ghost{min-height:52px;padding:10px 18px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600}
+.ghost:disabled{opacity:.45;cursor:default}
+.note{color:var(--mute);font-size:13.5px;margin-top:14px}
+</style>
+<section id="setup">
+<h2>Pick your lines</h2>
+<div class="chips" id="chips"></div>
+<div class="row"><button class="seg" id="allOn">All chapters</button><button class="seg" id="allOff">Clear</button></div>
+<h2>How many questions?</h2>
+<div class="row" id="lens"></div>
+<div class="row" style="margin-top:22px"><button class="go" id="start">Start a new round</button><button class="ghost" id="missBtn">Retry my misses</button></div>
+<p class="note">Questions are written fresh from your study guide and textbook notes, not copied from Cindy's Connect quizzes, so those stay useful as a real test. Number questions (ratios, break-even, bonds, stocks) get new numbers every time. The 100-question exam mode mixes all your selected chapters and shows a timer against the real pace of 1 minute per question. Keys: 1–4 to answer, P for plain words, Enter for next.</p>
+</section>
+
+<style>
+#quiz{display:none;margin-top:18px}
+.track{display:flex;align-items:center;gap:0;margin:4px 0 16px;overflow:hidden}
+.stn{flex:1;height:6px;background:var(--line);position:relative}
+.stn::after{content:"";position:absolute;right:-6px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--line);z-index:1}
+.stn.ok{background:var(--ok)}.stn.ok::after{border-color:var(--ok);background:var(--ok)}
+.stn.bad{background:var(--bad)}.stn.bad::after{border-color:var(--bad);background:var(--bad)}
+.stn.now::after{border-color:var(--ink)}
+.track.dense .stn{height:8px;border-right:1px solid var(--bg)}.track.dense .stn::after{display:none}.track.dense .stn.now{background:var(--ink)}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,3.5vw,30px);border-top:8px solid var(--c,#0a5cff)}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;font-weight:600}
+.q{font-size:clamp(19px,2.6vw,22px);font-weight:600;line-height:1.35;margin:10px 0 12px;text-wrap:pretty}
+.plainBtn{border:0;background:none;color:var(--blue);font-weight:600;padding:6px 0;min-height:36px}
+.plain{display:none;background:var(--bg);border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:4px 0 10px}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--line)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.fb b{display:block;margin-bottom:2px}
+.next{margin-top:14px;display:none}
+</style>
+<section id="quiz">
+<div class="track" id="track"></div>
+<div class="card" id="card">
+<div class="meta"><span id="tag"></span><span id="count"></span></div>
+<div class="q" id="qtext"></div>
+<button class="plainBtn" id="plainBtn">Say it in plain words</button>
+<div class="plain" id="plain"></div>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb"></div>
+<div class="row next" id="nextRow"><button class="go" id="next">Next</button><button class="ghost" id="quit">End round</button></div>
+</div>
+</section>
+
+<style>
+#results{display:none;margin-top:18px}
+.big{font-size:clamp(46px,9vw,72px);font-weight:800;line-height:1}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i span{display:block;height:100%;background:var(--c)}
+.bar em{font-style:normal;text-align:right;font-weight:700}
+.miss{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card);border-left:6px solid var(--c)}
+.miss p{margin:0 0 4px}.miss .a{color:var(--ok);font-weight:700}.miss .y{color:var(--bad)}
+</style>
+<section id="results">
+<div class="big" id="score"></div>
+<p id="sumline" style="margin:6px 0 0;color:var(--mute)"></p>
+<div class="bars" id="bars"></div>
+<div class="row" style="margin-top:20px"><button class="go" id="again">New round, new questions</button><button class="ghost" id="retryMiss">Retry these misses</button><button class="ghost" id="toSetup">Change chapters</button></div>
+<h2 id="missHead">Review what you missed</h2>
+<div id="missList"></div>
+</section>
+
+</div>
+<script>
+{
+const CH={11:["Motivating Employees","#e6261f"],12:["Human Resource Mgmt","#0a5cff"],13:["Unions & Labour","#ffb400"],14:["Marketing: Buyers","#00a05a"],15:["Marketing Mix","#8e44d6"],16:["Accounting","#ff6b9a"],17:["Financial Mgmt","#1aa6b7"],18:["Financial System","#7a5230"]};
+const NAMES=["Maya","Jordan","Priya","Liam","Aiden","Sofia","Noah","Harjit","Chloe","Marcus","Ava","Daniel","Mei","Ethan","Zara","Owen","Simran","Lucas"];
+const COS=["Fraser Valley Foods","Northline Outfitters","Cascade Tech","Maple Ridge Motors","Summit Bakery","Harbour Logistics","Peak Fitness","Orchard Lane Coffee","Riverbend Hardware","Coastline Apparel"];
+const B=[];let hid=0;
+const Q=(c,q,p,r,w,e)=>B.push({id:"h"+(hid++),c,q,p,r,w,e});
+
+/* ---------- CH 11 ---------- */
+Q(11,"{N}'s supervisor named them employee of the month. This recognition is an example of a(n) ________ reward.","Someone ELSE gave {N} this reward. Is it from inside or outside?","extrinsic",["intrinsic","hygiene","secondary"],"Extrinsic rewards come from someone else (praise, pay, promotion). Intrinsic = the good feeling inside you.");
+Q(11,"The personal satisfaction {N} feels after finishing a hard project well is a(n):","The good feeling comes from inside {N}, not from a boss.","intrinsic reward",["extrinsic reward","hygiene factor","piecework incentive"],"Intrinsic reward = the good feeling you get from doing a good job.");
+Q(11,"Who is known as the father of scientific management?","Which person studied workers to find the 'one best way' to do each task?","Frederick Taylor",["Elton Mayo","Abraham Maslow","Douglas McGregor"],"Taylor used time-motion studies and rules of work to raise productivity.");
+Q(11,"Which element was essential to Frederick Taylor's approach to improving worker productivity?","What did Taylor rely on: people's feelings, or strict methods?","time-motion studies and rules of work",["open communication","a hierarchy of needs","participative management"],"Taylor broke jobs into tasks, timed them, and set standard methods and rules.");
+Q(11,"Taylor's scientific management fits best in which kind of workplace?","Where does doing a task the exact same way every time make sense?","routine, repetitive work such as assembly lines or fast food",["creative design studios","research labs","senior executive teams"],"It suits standardized work. What it misses is the human side: feelings and social needs.");
+Q(11,"The Hawthorne studies at Western Electric originally set out to find:","What were the researchers first testing in the factory?","the level of lighting linked to the best productivity",["whether teams worked better without supervisors","how much workers valued raises","the best length for a shift"],"They tested lighting. Productivity rose no matter what, which led to the Hawthorne effect.");
+Q(11,"The Hawthorne studies concluded that productivity rose mainly because workers:","Why did the workers try harder?","felt special, involved and part of a social group",["got brighter lights","were paid double","were supervised more strictly"],"Hawthorne effect: people work harder when they feel noticed, involved and respected.");
+Q(11,"A worker who must choose between buying groceries and paying rent is trying to satisfy which level of Maslow's hierarchy?","Food and a roof are the most basic body needs.","physiological needs",["esteem needs","social needs","self-actualization needs"],"Physiological = food, water, shelter, sleep. It's the bottom level.");
+Q(11,"{N} works at {C} during a recession and worries about losing their job. Which Maslow need is {N} focused on?","Job security means feeling protected and stable.","safety needs",["physiological needs","social needs","esteem needs"],"Safety/security = stability, job security, pensions, protection.");
+Q(11,"Joining the company softball team mainly satisfies which Maslow need?","Is this about belonging and friendship?","social (belonging) needs",["safety needs","esteem needs","self-actualization needs"],"Social needs = friendship, belonging, fitting in with a group.");
+Q(11,"Herzberg found that the factors giving the highest level of motivation were mostly related to:","Was it the job itself, or the things around the job?","job content",["general working conditions","level of pay","company policies"],"Herzberg's motivators (achievement, recognition, the work itself, growth) are all about job content.");
+Q(11,"According to Herzberg, which change is most likely to raise motivation?","Hygiene factors only stop unhappiness. Which option is a true motivator?","making the work itself more interesting and challenging",["improving the break room","clarifying company rules","raising base pay"],"Motivators come from the work itself. Pay, rules and conditions are hygiene factors.");
+Q(11,"Herzberg's hygiene (maintenance) factors, when missing or poor, cause:","What happens if pay or working conditions are bad?","dissatisfaction",["motivation","self-actualization","job enrichment"],"Missing hygiene factors cause dissatisfaction; fixing them only brings workers to neutral.");
+Q(11,"Which assumption belongs to Theory Y?","Theory Y is the positive view of workers.","most people can use imagination and creativity to solve problems",["workers avoid responsibility","fear and money are the main motivators","workers must be watched closely"],"Theory Y: people like work, seek responsibility, and are creative.");
+Q(11,"A manager who believes the average worker dislikes work and must be threatened to perform follows:","Is this the negative or positive view of workers?","Theory X",["Theory Y","ERG theory","management by objectives"],"Theory X assumes people dislike work and are motivated by fear and money.");
+Q(11,"One reason management by objectives (MBO) is effective is that it:","What makes MBO different from bosses just giving orders?","gets everyone involved in setting and reviewing goals",["lets top managers set all goals alone","removes the need for feedback","replaces pay with recognition"],"MBO = a cycle of discussion, review and evaluation of objectives among managers and employees.");
+Q(11,"{N} supervises nurses and wants to use expectancy theory. One key step is to:","Vroom says rewards must be something workers actually want.","find out which rewards the nurses value",["set standards no one can reach","simplify every job","rotate nurses to new jobs daily"],"Vroom's 5 steps start with determining the rewards valued by the employee.");
+Q(11,"Which question would a worker most likely ask under equity theory?","Equity = fairness compared to other people.","Am I treated fairly compared to others in similar jobs?",["Can I accomplish this task?","Is my boss too strict?","Do I have enough training?"],"Equity theory: workers compare their inputs and outputs with others'. 'Can I do it?' is Vroom.");
+Q(11,"The basic principle of equity theory is that workers try to:","It's about balance and fairness between people.","keep their inputs and outputs fair compared to others in similar positions",["earn the most for the least effort","meet goals set by management","satisfy their lowest unmet need"],"Perceived unfairness lowers effort. The best remedy is clear, frequent communication.");
+Q(11,"{N}'s job at {C} was redesigned so they now choose their own hours and decide how to do the work. The job now has more:","Freedom and independence over how and when you work.","autonomy",["task identity","task significance","feedback"],"Autonomy = freedom, independence and discretion in scheduling and procedures.");
+Q(11,"Being able to do a whole piece of work from start to finish and see the result gives a job more:","Can you point to the finished thing you made?","task identity",["autonomy","skill variety","feedback"],"Task identity = doing an identifiable piece of work from start to finish.");
+Q(11,"Combining a series of tasks into one bigger, more interesting assignment is called:","More tasks added together.","job enlargement",["job rotation","job simplification","job sharing"],"Enlargement = more tasks combined. Rotation = moving between jobs. Enrichment = more responsibility.");
+Q(11,"Highly engaged employees are most likely to:","Engaged = really into their work.","work with passion, feel connected to the company and stay",["do the minimum and look for other jobs","have high absenteeism","spread negativity to co-workers"],"Engaged employees are committed and productive; disengaged ones have more absences, accidents and errors.");
+Q(11,"Compared with engaged workers, disengaged workers tend to have:","Disengaged = checked out.","more absenteeism, accidents and errors",["higher productivity","fewer grievances","stronger loyalty"],"Your prof's slides: 37% more absenteeism, 49% more accidents, 60% more errors.");
+Q(11,"ERG theory differs from Maslow's hierarchy because people can:","Do you have to climb one step at a time?","be motivated by several needs at once and move back down levels",["ignore money entirely","only move up one level at a time","skip social needs"],"ERG = Existence, Relatedness, Growth. Needs can work together and people can regress.");
+Q(11,"Which is a way to recognize good work WITHOUT raising pay?","Recognition that isn't money.","a public thank-you and an extra day off",["a pay raise","a cash bonus","a profit-sharing cheque"],"Praise, awards, flexible hours, training and better assignments motivate without pay.");
+Q(11,"{N} knew at 19 that they wanted to excel in business and set a goal to become company president. At 19, {N} had:","The overall desire to excel.","motivation",["engagement","expectancy theory","an extrinsic reward"],"Motivation = the overall desire to excel and put effort toward goals.");
+Q(11,"Positive reinforcement is best shown by:","Rewarding the behaviour you want repeated.","a bonus for beating a sales target",["a written reprimand","a suspension","cutting someone's hours"],"Reinforcement theory: rewarded behaviour gets repeated; reprimands and pay cuts are punishment.");
+
+/* ---------- CH 12 ---------- */
+Q(12,"Human resource management activities are designed to achieve organizational goals while working within the:","HR must follow what set of rules?","legal environment",["marketplace","office layout","union central"],"HR decisions on hiring, pay and firing must follow employment laws.");
+Q(12,"Many managers describe this as the ultimate resource of a firm:","What does a business really depend on?","its employees",["its capital budget","its marketing mix","its technology"],"Qualified people are scarce, which makes recruiting and keeping them critical.");
+Q(12,"The FIRST step in the human resource planning process is to:","Before planning, find out who you already have.","prepare a human resource inventory of current employees",["establish a strategic plan","assess future demand","recruit new workers"],"HR planning: inventory, job analysis, future demand, future supply, strategic plan.");
+Q(12,"The LAST step in the human resource planning process is to:","After gathering all the facts, what do you make?","establish a strategic plan",["prepare a job analysis","prepare a human resource inventory","assess future demand"],"Inventory, job analysis, demand, supply, then the strategic plan.");
+Q(12,"A human resource (skills) inventory is:","A list about current workers.","a database of employees' education, skills, experience and career goals",["a list of open jobs","a summary of one job's duties","a payroll record"],"It shows what talent the company already has.");
+Q(12,"A summary of a job's objectives, duties, working conditions and tools is a:","About the JOB.","job description",["job specification","skills inventory","performance appraisal"],"Job description = the job. Job specification = the person's qualifications.");
+Q(12,"A written summary of the minimum education and skills needed to do a job is a:","About the PERSON who should fill it.","job specification",["job description","job analysis","job posting"],"Both documents come from a job analysis.");
+Q(12,"{N}, an HR manager at {C}, spends their time getting enough of the right people at the right time so the company can choose the best. {N} is:","Getting a pool of candidates.","recruiting",["selecting","orienting","appraising"],"Recruiting builds the pool; selection picks from it.");
+Q(12,"Which is an INTERNAL recruiting source?","Inside the company already.","transferring a current employee",["a private employment agency","a help-wanted ad","campus recruiting"],"Internal = transfers, promotions, employee referrals.");
+Q(12,"A disadvantage of recruiting internally is that:","What goes wrong when you only promote from inside?","overlooked employees may resent it and fewer new ideas come in",["it is always more expensive","the person needs a long orientation","you know nothing about their record"],"Internal hiring is cheaper and boosts morale, but limits new ideas.");
+Q(12,"The first step in the selection process is usually:","What does every applicant fill out first?","obtaining complete application forms",["the initial interview","aptitude testing","background checks"],"Selection: applications, interviews, tests, background checks, probationary period.");
+Q(12,"Which selection step lets a company hire someone on a trial basis?","Hiring conditionally first.","a probationary period",["a background investigation","an employment test","an initial interview"],"A trial period lets a firm release a poor fit more easily.");
+Q(12,"{N} works part-time and a co-worker works only in summer. Both are:","Not regular full-time workers.","contingent workers",["journeymen","core employees","apprentices"],"Contingent workers = part-time, seasonal, temporary, contract. They get fewer benefits.");
+Q(12,"The term 'gig economy' describes the growing use of:","Short-term, non-permanent work.","contingent workers",["labour unions","robots","apprenticeships"],"The gig economy is built on contingent and freelance workers.");
+Q(12,"A worker who completes an apprenticeship program becomes a:","The textbook term for a qualified tradesperson.","journeyman",["master trainer","mentor","probationary worker"],"Apprentices learn alongside an experienced worker, then become journeymen.");
+Q(12,"Training in a classroom on equipment similar to the real job, to learn proper methods and safety, is:","Classroom + similar equipment.","vestibule training",["job simulation","on-the-job training","orientation"],"Job simulation duplicates real conditions (pilots); vestibule is classroom practice.");
+Q(12,"Pilots practise on equipment that duplicates real job conditions. This is:","Practising danger safely.","job simulation",["vestibule training","apprenticeship","off-the-job coaching"],"Job simulation lets people learn without endangering themselves or equipment.");
+Q(12,"Introducing new hires to the company, co-workers, supervisors and policies is:","Day one welcome.","orientation",["vestibule training","mentoring","a 360-degree review"],"Orientation (and onboarding) helps new employees fit in and succeed.");
+Q(12,"Empowering workers includes managers providing all of the following EXCEPT:","Empowering = giving power away. Which one keeps control?","specific step-by-step instructions",["greater authority","more responsibility","coaching"],"Empowerment means authority, responsibility and coaching, not micromanaging.");
+Q(12,"The LAST step in a performance appraisal is to:","What do you do with the results at the end?","use the results to make decisions about pay, promotion and training",["evaluate performance","take corrective action","communicate standards"],"Appraisal: standards, communicate, evaluate, discuss, correct, decide.");
+Q(12,"The FIRST step in a performance appraisal is to:","You need something to measure against.","establish performance standards",["discuss results","evaluate performance","take corrective action"],"Standards must be understandable, measurable and reasonable.");
+Q(12,"Feedback on an employee from bosses, peers and people they supervise is a:","Feedback from all around.","360-degree review",["job analysis","probationary review","skills inventory"],"360 reviews gather opinions from above, below and beside.");
+Q(12,"{N} sells real estate and earns a percentage of each month's sales. {N} is paid on:","Pay tied to a % of sales.","commission",["salary","piecework","profit-sharing"],"Commission = a percentage of sales; common for salespeople.");
+Q(12,"{N} is a supervisor at {C} earning a fixed $950 per week. {N} is paid a:","Same amount every week.","salary",["commission","piecework rate","gain-sharing bonus"],"Salary = fixed weekly, monthly or yearly pay.");
+Q(12,"Bonuses based on improvements over past performance are called:","Rewards for doing better than before.","gain-sharing",["profit-sharing","stock options","commission"],"Profit-sharing shares profits; gain-sharing rewards improvement.");
+Q(12,"At {C}, {N} can start any time from 7 to 10 a.m. but must be there 10–12 and 1–3, working 8 hours a day. This is:","You choose start time around required core hours.","flextime",["a compressed workweek","job sharing","job enlargement"],"Flextime has core time when everyone must be at work.");
+Q(12,"Working a full 40 hours in four 10-hour days is a:","Same hours, fewer days.","compressed workweek",["flextime plan","job-sharing plan","part-time plan"],"Pro: extra day off. Con: long, tiring days.");
+Q(12,"Two part-time employees splitting one full-time job is:","Sharing one job.","job sharing",["job rotation","flextime","telecommuting"],"Pros: flexibility, keeps skilled people. Con: handoff problems.");
+Q(12,"Equal pay for work of equal value is known as:","Fair pay comparing different jobs.","pay equity",["employment equity","the Canada Labour Code","reverse discrimination"],"Pay equity compares jobs on skill, effort, responsibility and working conditions.");
+Q(12,"Employment equity aims to increase opportunities for:","Four designated groups.","women, Indigenous peoples, persons with disabilities and visible minorities",["union members only","managers and executives","full-time employees only"],"It is allowed under the Charter of Rights and Freedoms.");
+Q(12,"CPP, EI and workers' compensation are examples of:","Required deductions by law.","statutory benefits",["discretionary benefits","soft benefits","cafeteria-style benefits"],"Statutory benefits are compulsory deductions and employer contributions.");
+Q(12,"A plan letting employees choose benefits up to a set dollar limit is:","Pick what you want, like a cafeteria.","cafeteria-style benefits",["soft benefits","statutory benefits","gain-sharing"],"It fits different personal needs.");
+Q(12,"On-site haircuts, concierge services and free breakfast are:","Perks that help balance work and life.","soft benefits",["statutory benefits","legally required benefits","commissions"],"Soft benefits help workers balance work and family.");
+Q(12,"Inclusion is about creating a culture that strives for all of the following EXCEPT:","Which word is the opposite of inclusion?","inequity",["respect","acceptance","valuing differences"],"Inclusion = respect, acceptance and valuing differences.");
+Q(12,"{N} at {C} determines staffing needs, then recruits, selects, develops, evaluates, compensates and schedules employees. {N} is a ________ manager.","That's the full HRM definition.","human resource",["marketing","finance","operations"],"That list is the textbook definition of human resource management.");
+Q(12,"Which is TRUE about why managers need different training than other employees?","Managers manage people.","they need people skills such as listening, empathy and time management",["they never need training","they only need technical skills","they learn best through vestibule training"],"Management development: coaching, understudy positions, job rotation, off-the-job courses.");
+
+/* ---------- CH 13 ---------- */
+Q(13,"The main goal of most labour unions has always been to:","What does a union do for its members?","represent members in employee–management negotiations on job issues",["ensure high company profits","give members political power","protect the rights of corporations"],"That's the textbook definition of a labour union.");
+Q(13,"Labour unions played a major role in establishing:","Laws that protect all workers.","minimum wage laws, child-labour laws and safer workplaces",["lower corporate taxes","stock options for executives","free trade agreements"],"Union pressure led to laws that cover union and non-union workers.");
+Q(13,"Unions in Canada are regulated by:","Which levels of government?","federal and provincial law",["federal law only","provincial law only","municipal law only"],"Unions must also be democratic and financially accountable to members.");
+Q(13,"Formal labour organizations in Canada date back to the:","Roughly when did workers first organize?","1800s",["1700s","1950s","2000s"],"Unions were illegal until 1872, and strike leaders were jailed or beaten.");
+Q(13,"A workplace where new hires don't have to join the union but must pay dues is a(n):","Pay but don't join. Rand Formula.","agency shop",["closed shop","union shop","open shop"],"Justice Ivan Rand, 1946: the Rand Formula.");
+Q(13,"A workplace where you must already be a union member to be hired is a:","Membership BEFORE hiring.","closed shop",["union shop","agency shop","open shop"],"Hiring is basically done through the union (e.g., longshore workers).");
+Q(13,"In a union shop, the employer:","Join AFTER being hired.","can hire anyone, but the new hire must join the union within a short time",["can only hire union members","can hire anyone and joining is optional","can hire anyone who pays dues but doesn't join"],"Closed = before. Union = after. Agency = dues only. Open = free choice.");
+Q(13,"The process by which a Labour Relations Board recognizes a union as the bargaining agent for a group of workers is:","Making the union official.","certification",["decertification","collective bargaining","labour registration"],"Decertification is the reverse: workers remove the union.");
+Q(13,"Workers taking away a union's right to represent them is called:","Removing the union.","decertification",["certification","arbitration","a lockout"],"Certification adds the union; decertification removes it.");
+Q(13,"________ is the process where union and management representatives negotiate a labour contract for workers.","Negotiating the contract.","Collective bargaining",["Arbitration","Mediation","Certification"],"The result is the collective agreement (labour contract).");
+Q(13,"Some unions have given up benefits won in earlier contracts to help save jobs. These are called:","Giving something back.","givebacks",["buyouts","injunctions","lockouts"],"Givebacks are concessions made by unions, often in hard economic times.");
+Q(13,"Workers hired to replace employees who are on strike are:","Breakers break the strike.","strikebreakers",["picketers","contingent workers","shop stewards"],"A management tactic.");
+Q(13,"A union encouraging its members and the public not to buy a firm's products during a dispute is a:","Asking the public not to buy.","primary boycott",["secondary boycott","wildcat strike","embargo"],"A secondary boycott pressures OTHER businesses to stop dealing with the firm.");
+Q(13,"A union pressuring other businesses to stop dealing with a firm that is being boycotted is a:","Targeting the firm's business partners.","secondary boycott",["primary boycott","lockout","work-to-rule"],"Primary = the public and members. Secondary = other businesses.");
+Q(13,"Union members walking outside the workplace with signs and talking to the media are:","Signs outside.","picketing",["striking","work-to-rule","boycotting"],"Picketing usually happens during a strike.");
+Q(13,"Workers stay on the job but follow every rule exactly to slow work down. This is:","Slowing down by the book.","work-to-rule",["a lockout","a wildcat strike","picketing"],"A union tactic.");
+Q(13,"An unauthorized strike by workers, without union approval, is a:","Not approved, sudden.","wildcat strike",["lockout","primary boycott","sympathy injunction"],"Wildcat strikes happen without the union's official approval.");
+Q(13,"Management temporarily closing the business to pressure union workers is a:","The owners shut the doors.","lockout",["strike","boycott","picket"],"Workers aren't paid, but it hurts the business too, so it's rare.");
+Q(13,"A court order telling striking workers to stop blocking a factory entrance is an:","Court = injunction.","injunction",["back-to-work law","arbitration ruling","grievance"],"Usually requested by management.");
+Q(13,"Federal or provincial governments can end a strike in an essential service by:","A law passed by government.","passing back-to-work legislation",["requiring mediation","siding with the union","issuing a lockout"],"Used for teachers, nurses, transit, ports, rail.");
+Q(13,"A third party who keeps both sides talking and suggests solutions, but cannot force a decision, is using:","Suggests only, not binding.","mediation",["arbitration","conciliation","certification"],"Arbitration = binding decision.");
+Q(13,"An outside party who hears both sides and makes a BINDING decision is using:","Their decision is final.","arbitration",["mediation","conciliation","collective bargaining"],"Can be voluntary or compulsory.");
+Q(13,"A government-appointed third party who explores solutions to a dispute is part of:","Tied to the government (minister of labour).","conciliation",["arbitration","mediation","decertification"],"Conciliation is often required before a legal strike.");
+Q(13,"A formal complaint that management isn't following the collective agreement is a:","A complaint under the contract.","grievance",["injunction","certification","giveback"],"Usually handled first by the shop steward.");
+Q(13,"The union official who works at the company and represents employees day to day is the:","Union rep on site.","shop steward",["mediator","arbitrator","labour relations board"],"Shop stewards resolve most grievances.");
+Q(13,"According to management consultant Peter Drucker, CEOs should not earn much more than:","Drucker's limit for executive pay.","20 times the pay of the company's lowest-paid employee",["246 times the average worker's pay","any amount the board agrees to","5 times the average manager's pay"],"Today 100+ top Canadian executives earn over 246 times the typical worker's pay.");
+Q(13,"A board makes stock options a big part of the new CEO's pay. One likely objective is to:","Stock goes up only if the company does well.","tie the CEO's pay to the company's success",["keep the stock price from moving","give away unwanted shares","make the CEO feel welcome"],"Stock options reward the CEO if the share price rises.");
+Q(13,"{N} believes a machine at work is dangerous because a safety guard is broken. {N} should:","Which workplace right applies?","refuse the work until the concern is investigated",["keep working to protect their job","ask for more training and continue","quit immediately"],"Workers have the right to refuse unsafe work.");
+Q(13,"At {C}, {N} is repeatedly insulted, sworn at and has rumours spread about them. This is:","Words that hurt or isolate.","workplace bullying",["workplace violence","unsafe work","a grievance"],"Bullying = acts or comments that mentally hurt or isolate a person.");
+Q(13,"A customer threatens to hit {N} at work. Under the CCOHS definition, this is:","Threats, abuse or assault.","workplace violence",["workplace bullying","a work-to-rule action","a grievance"],"Violence = abused, threatened, intimidated or assaulted at work.");
+Q(13,"If an organization ignores workplace bullying, it will likely see all of the following EXCEPT:","Which is a GOOD result?","increased productivity",["lower morale","legal problems","higher turnover"],"Ignoring bullying hurts morale and retention and causes legal risk.");
+Q(13,"In the future, more workers are expected to be involved in:","A growing caregiving issue.","caring for an aging relative",["working three jobs","union negotiation","child labour reform"],"Caregiving for aging parents is a growing workplace issue.");
+Q(13,"A local union that pays dues directly to a labour congress and gets services from it is a(n):","Chartered straight by the congress.","directly chartered union",["international union","national union","independent local"],"Textbook term; the labour congress is a 'union central' like the CLC.");
+Q(13,"The union coverage rate measures the percentage of workers who:","Covered by an agreement, member or not.","are covered by a collective agreement, members or not",["are union members only","are on strike","work in closed shops"],"About 30.9% in Canada. Union density counts only members.");
+Q(13,"A NEGATIVE impact of a collective agreement on a business is:","Which is bad for the company?","pay and promotion based on seniority instead of merit",["a formal grievance process","labour peace during the contract","lower turnover"],"Other negatives: higher costs, less flexibility, strike risk.");
+Q(13,"Union strength has declined in recent decades mainly because of:","What changed in the economy?","global competition, a shift to service and high-tech jobs, and more part-time work",["unions becoming illegal","falling wages everywhere","closing of Labour Relations Boards"],"From your prof's slides.");
+
+/* ---------- CH 14 ---------- */
+Q(14,"Marketing is best defined as the activities buyers and sellers perform to:","What is marketing really for?","facilitate mutually satisfying exchanges",["maximize short-term sales","advertise products widely","lower production costs"],"Today marketing is about helping the buyer buy.");
+Q(14,"Which is NOT one of the three parts of the marketing concept?","The three are customer, service and profit orientation.","production orientation",["customer orientation","service orientation","profit orientation"],"Marketing concept = customer + service + profit orientation.");
+Q(14,"In which era did firms push products with aggressive selling because supply exceeded demand?","Too much product, so sell hard.","the selling era",["the production era","the marketing concept era","the customer relationship era"],"Order: production, selling, marketing concept, customer relationship, mobile/on-demand.");
+Q(14,"In the production era, the focus was on producing as much as possible because:","Did people want more than was available?","demand was greater than supply",["supply was greater than demand","customers demanded custom products","advertising was banned"],"Goods basically sold themselves.");
+Q(14,"Learning as much as possible about current customers and satisfying or exceeding their expectations over time is:","Building long-term loyalty.","customer relationship management (CRM)",["mass marketing","environmental scanning","test marketing"],"CRM builds long-term loyalty.");
+Q(14,"Deciding where and when a product will be available to customers is which P of the marketing mix?","Location and distribution.","place",["product","price","promotion"],"The 4 Ps: product, price, place, promotion.");
+Q(14,"The first step of the marketing research process is to:","Know what you're trying to find out.","define the question and the present situation",["collect primary data","analyze the data","implement the best solution"],"Then collect data, analyze, choose and implement.");
+Q(14,"Researchers usually gather secondary data before primary data because it is:","Which is quicker?","cheaper and faster to get",["always more accurate","specific to their question","collected by the firm itself"],"Primary data is specific but expensive and slow.");
+Q(14,"A focus group run by {C} to test a new product idea is a source of:","Collected by {C} itself.","primary data",["secondary data","big data only","environmental scanning"],"Surveys, interviews, focus groups and observation = primary data.");
+Q(14,"A Statistics Canada report used by {C} to study its market is an example of:","Already collected by someone else.","secondary data",["primary data","a focus group","observation research"],"Secondary data = information already collected for another purpose.");
+Q(14,"Whether a product is sold in the consumer market or the B2B market depends on:","Who buys it and why.","the product's end use",["the product's price","the product's size","the store it's sold in"],"The same product can be consumer or B2B depending on its use.");
+Q(14,"Compared with consumer markets, B2B markets usually have:","Business buyers are few and big.","fewer, larger customers and more personal selling",["more customers buying small amounts","mostly impulse purchases","no formal buying processes"],"B2B buyers are concentrated and more rational.");
+Q(14,"Dividing the market by age, income and education is ________ segmentation.","Who the customers are.","demographic",["psychographic","behavioural","geographic"],"Demographic is the most used type.");
+Q(14,"Dividing the market by lifestyle, values and interests is ________ segmentation.","How people live and think.","psychographic",["demographic","behavioural","geographic"],"Psychographic = lifestyle and values.");
+Q(14,"Dividing the market by how customers use the product and their brand loyalty is ________ segmentation.","How they use it.","behavioural",["demographic","psychographic","geographic"],"Includes benefits sought, usage rate and the 80/20 rule.");
+Q(14,"The 80/20 rule says that about 20% of customers:","A few heavy users.","produce about 80% of a firm's sales",["make 80% of complaints","shop only online","never return"],"A behavioural segmentation idea.");
+Q(14,"Demographic and geographic segmentation are easier to determine than lifestyle segmentation because they are:","Which is easier to measure?","objective, measurable and available in public data",["based on customers' feelings","found only through focus groups","always secret"],"Lifestyle and behaviour require research to uncover.");
+Q(14,"Finding small but profitable market segments and designing products for them is:","Small, specific groups.","niche marketing",["mass marketing","one-to-one marketing","greenwashing"],"Mass = one mix for everyone. One-to-one = a unique mix per customer.");
+Q(14,"The place a product holds in customers' minds compared to competitors is its:","How people think of it.","positioning",["segmentation","target market","channel"],"Positioning comes after segmentation and targeting.");
+Q(14,"The first step of the consumer decision-making process is:","Noticing you need something.","problem recognition",["information search","purchase decision","postpurchase evaluation"],"Then search, evaluate alternatives, purchase, postpurchase evaluation.");
+Q(14,"After buying an expensive phone, {N} worries they made the wrong choice. This is:","Doubt after buying.","cognitive dissonance",["problem recognition","brand loyalty","positioning"],"It happens in the postpurchase evaluation step.");
+Q(14,"Family, culture and reference groups are ________ influences on consumer decisions.","Social and cultural.","sociocultural",["psychological","situational","marketing mix"],"Psychological = perception, attitudes, learning. Situational = time, mood, setting.");
+Q(14,"A company making environmental claims it can't back up is guilty of:","Fake green claims.","greenwashing",["green marketing","relationship marketing","niche marketing"],"Green marketing is real eco-friendly products; greenwashing is pretending.");
+Q(14,"Which is NOT part of environmental scanning?","Scanning looks OUTSIDE the firm.","reviewing the firm's internal payroll",["technological changes","competitive changes","legal changes"],"Global, technological, social, competitive, economic and legal factors.");
+Q(14,"Why is it important to maintain long-term relationships with customers?","What do loyal customers do?","loyal customers buy repeatedly and cost less to keep than finding new ones",["it lets firms raise prices freely","it removes the need for marketing","customers stop comparing prices completely"],"They also spread positive word of mouth.");
+
+/* ---------- CH 15 ---------- */
+Q(15,"Everything customers evaluate when deciding to buy, including price, brand, service and reputation, is the:","The whole package.","total product offer (value package)",["product line","product mix","core benefit"],"Customers buy value: good quality at a fair price.");
+Q(15,"A group of similar products aimed at a similar market is a:","One family of products.","product line",["product mix","total product offer","brand"],"Product mix = all product lines a firm offers.");
+Q(15,"The combination of ALL product lines a company offers is its:","Everything they sell.","product mix",["product line","value package","channel"],"Product line = one group of similar products.");
+Q(15,"A name, symbol or design that identifies a seller's goods and distinguishes them from competitors' is a:","Identifies the seller.","brand",["trademark only","package","positioning"],"Brand equity = the value of that brand.");
+Q(15,"The core of brand equity is:","Customers coming back.","brand loyalty",["brand awareness only","a low price","packaging"],"Brand loyalty = customers satisfied and committed to buying again.");
+Q(15,"Which is NOT a function of packaging?","Packaging protects, informs and attracts.","replacing the need for all advertising",["attracting the buyer's attention","protecting the goods","describing the contents"],"Packaging has 7 functions, but doesn't replace advertising.");
+Q(15,"Rent, insurance and equipment costs that stay the same no matter how much is produced are:","Don't change with output.","fixed costs",["variable costs","marginal costs","cost of goods sold"],"Variable costs (materials, direct labour) change with production.");
+Q(15,"Pricing a new product high to recover R&D costs while there's little competition is:","Start high.","skimming pricing",["penetration pricing","everyday low pricing","price lining"],"Penetration = start low to grab market share.");
+Q(15,"Pricing a new product low to attract many buyers and discourage competitors is:","Start low.","penetration pricing",["skimming pricing","premium pricing","cost-based pricing"],"Profits are slim, so rivals stay away.");
+Q(15,"Setting prices lower than competitors and not having many special sales is:","Low price every day.","everyday low pricing (EDLP)",["high-low pricing","skimming","price lining"],"High-low = normally higher prices with frequent sales.");
+Q(15,"Pricing a product at $9.99 instead of $10 is an example of:","Makes it look cheaper.","psychological pricing",["captive pricing","cost-based pricing","penetration pricing"],"Pricing at points that make the product seem cheaper.");
+Q(15,"A major disadvantage of cost-based pricing is that it:","What does it ignore?","ignores what customers will pay and what competitors charge",["always loses money","is too complex to calculate","only works for services"],"In the long run, the market sets the price.");
+Q(15,"Starting with the price customers will pay and subtracting the desired profit to find the target cost is:","Customer price first.","demand-based pricing (target costing)",["cost-based pricing","competition-based pricing","price leadership"],"The customer is the starting point.");
+Q(15,"One or more dominant firms setting prices that competitors follow is:","Big firm leads, others follow.","price leadership",["a loss leader","price lining","skimming"],"Don't confuse with a price (loss) leader, a product sold cheap to draw traffic.");
+Q(15,"A cheap printer that requires expensive ink cartridges is an example of:","Main product cheap, required add-ons expensive.","captive pricing",["premium pricing","price lining","comparison discounting"],"Also razors and blades.");
+Q(15,"Intermediaries who bring buyers and sellers together but never take ownership (title) of goods are:","Never own the goods.","agents and brokers",["wholesalers","retailers","manufacturers"],"Wholesalers sell to organizations; retailers sell to consumers.");
+Q(15,"Intermediaries who sell goods to other organizations rather than to final consumers are:","Selling B2B.","wholesalers",["retailers","agents","brokers"],"Retailers sell to the final consumer.");
+Q(15,"Putting products in as many outlets as possible, like gum and pop, is:","Everywhere.","intensive distribution",["selective distribution","exclusive distribution","direct marketing"],"Selective = some outlets. Exclusive = one per area.");
+Q(15,"Selling luxury cars through only one dealer per region is:","One outlet per area.","exclusive distribution",["intensive distribution","selective distribution","mass distribution"],"Fits specialty goods.");
+Q(15,"Vending machines, online stores and home parties are examples of:","Not a regular store.","non-store retailing",["category killers","wholesaling","exclusive distribution"],"Also telemarketing, direct selling, multilevel marketing.");
+Q(15,"Combining all promotional tools into one consistent strategy and message is:","Everything working together.","integrated marketing communication (IMC)",["the promotion mix","publicity","direct marketing"],"Promotion mix = advertising, personal selling, PR, sales promotion, direct marketing.");
+Q(15,"The LAST step of the B2C personal selling process is:","After the sale.","follow up",["close the sale","make a presentation","approach"],"Approach, ask questions, presentation, close, follow up.");
+Q(15,"Information about a company distributed by the media that the company does not pay for is:","Free media coverage.","publicity",["advertising","sales promotion","personal selling"],"Free and believable, but the firm can't control it.");
+Q(15,"Compared with advertising, a key DISADVANTAGE of publicity is that:","What can't the firm control?","the company has no control over what is said or when",["it is very expensive","it is less believable","it can never reach many people"],"Advertising is paid and controlled.");
+Q(15,"Coupons, free samples, rebates and contests are examples of:","Short-term boosts.","sales promotion",["public relations","publicity","personal selling"],"A con: buyers may wait for the next deal.");
+Q(15,"Milk and gum, bought often with little effort, are:","Everyday cheap items.","convenience goods",["shopping goods","specialty goods","unsought goods"],"Shopping goods are compared; specialty goods have no substitute.");
+Q(15,"Life insurance and emergency car repairs, which people don't look for until they need them, are:","You don't shop for these.","unsought goods",["specialty goods","convenience goods","shopping goods"],"Unsought goods aren't looked for until a need comes up.");
+Q(15,"In which product life cycle stage do sales and profits rise quickly while competitors enter?","Sales take off.","growth",["introduction","maturity","decline"],"Introduction, growth, maturity, decline.");
+Q(15,"Sales peak and competition is heaviest in the ________ stage of the product life cycle.","Top of the curve.","maturity",["introduction","growth","decline"],"Firms cut prices and differentiate.");
+Q(15,"Often called the most powerful promotional tool, people telling others about products is:","People talking.","word of mouth",["advertising","direct mail","publicity"],"Viral marketing and social media spread it.");
+
+/* ---------- CH 16 ---------- */
+Q(16,"Accounting is the recording, classifying, summarizing and ________ of financial transactions.","The four verbs.","interpreting",["auditing","budgeting","forecasting"],"Bookkeeping is just the recording part.");
+Q(16,"The part of accounting that is just the recording of business transactions is:","Data entry.","bookkeeping",["auditing","managerial accounting","tax accounting"],"Accountants classify, summarize and interpret.");
+Q(16,"Accounting information prepared for people OUTSIDE the firm, like investors and lenders, is:","For outsiders.","financial accounting",["managerial accounting","tax accounting","cost accounting"],"Managerial accounting is for managers inside.");
+Q(16,"Accounting that gives managers inside the organization information to make decisions is:","For insiders.","managerial accounting",["financial accounting","auditing","public accounting"],"");
+Q(16,"Reviewing and evaluating the records used to prepare a company's financial statements is:","Checking the books.","auditing",["bookkeeping","budgeting","forecasting"],"Required for all public corporations.");
+Q(16,"An accountant who provides services to many different client firms for a fee is a:","Works for many clients.","public accountant",["private accountant","bookkeeper","comptroller"],"A private accountant works for one organization.");
+Q(16,"The fundamental accounting equation is:","What you own = what you owe + what's left for owners.","Assets = Liabilities + Owners' equity",["Assets = Revenue − Expenses","Liabilities = Assets + Equity","Equity = Revenue + Assets"],"The basis of the balance sheet.");
+Q(16,"Double-entry bookkeeping means each transaction:","Two sides to every transaction.","is recorded in at least two accounts",["is recorded twice in the same account","is checked by two accountants","is posted every two days"],"This keeps the accounting equation balanced.");
+Q(16,"Which statement reports a firm's financial condition on ONE specific date?","A snapshot.","balance sheet",["income statement","cash flow statement","budget"],"Income and cash flow statements cover a period.");
+Q(16,"The statement that shows revenues, costs and expenses over a period and the profit or loss is the:","The bottom-line statement.","income statement",["balance sheet","cash flow statement","statement of retained earnings"],"Also called the statement of earnings.");
+Q(16,"Assets are listed on the balance sheet in order of their:","How fast they turn into cash.","liquidity",["age","cost","size"],"Cash first, land last.");
+Q(16,"Patents, trademarks and copyrights are:","Valuable but you can't touch them.","intangible assets",["current assets","fixed assets","liabilities"],"Long-term assets with no physical form.");
+Q(16,"Money customers owe the firm for goods bought on credit is:","Owed TO us.","accounts receivable, a current asset",["accounts payable, a liability","retained earnings","notes payable"],"It will become cash, usually within a year.");
+Q(16,"Money the firm owes suppliers for goods bought on credit is:","Owed BY us.","accounts payable, a current liability",["accounts receivable, an asset","bonds payable","owners' equity"],"Due within a year.");
+Q(16,"Bonds payable are:","Money borrowed from bondholders, repaid in years.","long-term liabilities",["current assets","intangible assets","owners' equity"],"Due in more than one year.");
+Q(16,"Accumulated profits a company keeps and reinvests rather than paying out are:","Kept profits.","retained earnings",["dividends","accounts receivable","gross margin"],"Paying dividends reduces retained earnings.");
+Q(16,"Net sales minus cost of goods sold equals:","Before operating expenses.","gross profit (gross margin)",["net income","operating expenses","retained earnings"],"Then subtract operating expenses and taxes to get net income.");
+Q(16,"Net income is also called:","The final line.","the bottom line (net profit or net earnings)",["gross margin","revenue","cash flow"],"");
+Q(16,"The systematic write-off of a tangible asset's cost over its useful life is:","Value used up over time.","depreciation",["liquidity","amortized revenue","retained earnings"],"It lowers book value and counts as an expense.");
+Q(16,"{C} buys new delivery trucks. On the cash flow statement this is a(n) ________ activity.","Long-term assets.","investing",["operating","financing","payroll"],"Operating = running the business. Financing = debt, equity, dividends.");
+Q(16,"{C} pays dividends to shareholders. On the cash flow statement this is a(n) ________ activity.","Money to or from owners and lenders.","financing",["investing","operating","auditing"],"");
+Q(16,"A profitable business can still go bankrupt if it:","Profit on paper isn't cash.","doesn't manage its cash flow",["has too many assets","pays its bills early","has a high current ratio"],"Credit sales not yet collected can leave it unable to pay bills.");
+Q(16,"The acid-test (quick) ratio differs from the current ratio because it leaves out:","Hard to sell quickly.","inventory",["cash","accounts receivable","current liabilities"],"Your prof's target: above 1.");
+Q(16,"Why do analysts use ratios instead of raw dollar figures?","Comparing a small firm to a giant.","they allow comparison of firms of different sizes",["they are required by the CRA","they replace financial statements","they show exact future profits"],"Also used to compare years and industry averages.");
+Q(16,"By your prof's slides, a debt-to-owners'-equity ratio above 2 suggests the firm is:","A lot of borrowed money.","highly leveraged (risky)",["very conservative","very liquid","debt-free"],"1.0–2.0 is normal; below 1 is conservative.");
+Q(16,"Canadian public companies prepare financial statements using:","The international rules.","IFRS",["CRA tax rules only","TSX listing rules","CPP standards"],"Rules set through Canada's Accounting Standards Board.");
+Q(16,"Instead of a profit, a not-for-profit organization reports a:","No profit motive.","surplus or deficit",["net income","dividend","capital gain"],"It also reports net assets instead of shareholders' equity.");
+Q(16,"The cost of the shirts a clothing store bought to resell is part of:","What it cost to get the goods sold.","cost of goods sold",["operating expenses","intangible assets","retained earnings"],"Rent and salaries are operating expenses.");
+
+/* ---------- CH 17 ---------- */
+Q(17,"Finance is the function in a business that:","Getting money and handling it.","acquires funds for the firm and manages them within the firm",["records all transactions","sets product prices","hires employees"],"Financial managers plan, budget, obtain and control funds.");
+Q(17,"The two key responsibilities of a financial manager are to:","Get money, then manage it.","obtain funds and effectively control their use",["record and audit transactions","set prices and promote products","hire and train staff"],"");
+Q(17,"Which is NOT one of the three most common reasons firms fail financially?","Undercapitalization, cash flow, expenses.","spending too much on advertising",["undercapitalization","poor control over cash flow","inadequate expense control"],"");
+Q(17,"The first step of financial planning is:","Predict first.","forecasting short-term and long-term financial needs",["developing budgets","establishing financial controls","issuing stock"],"Then develop budgets, then establish financial control.");
+Q(17,"A short-term forecast predicts revenues, costs and expenses for:","Short means short.","one year or less",["two to five years","five to ten years","the life of the company"],"Long-term forecasts go beyond a year, sometimes five years.");
+Q(17,"The budget for major asset purchases like buildings and equipment is the:","Capital = big assets.","capital budget",["cash budget","operating budget","master budget"],"");
+Q(17,"The budget that estimates cash inflows and outflows and is often prepared last is the:","Cash in and out.","cash budget",["capital budget","operating budget","sales forecast"],"");
+Q(17,"The most detailed budget, which sums up all the other budgets, is the:","The big one.","operating (master) budget",["capital budget","cash budget","sales budget"],"");
+Q(17,"Periodically comparing actual revenues and expenses with the budget is:","Checking against the plan.","financial control",["forecasting","factoring","leverage"],"Step 3 of financial planning.");
+Q(17,"The idea that $200 today is worth more than $200 a year from now is:","Money now can grow.","the time value of money",["the risk/return tradeoff","leverage","liquidity"],"Firms pay bills late (unless there's a discount) and collect fast.");
+Q(17,"In the 4 Cs of credit, a firm's ability to pay its bills from its cash flow is:","Able to pay.","capacity",["character","capital","conditions"],"Character, capacity, capital, conditions.");
+Q(17,"In the 4 Cs of credit, outside factors like market changes and interest rates are:","Outside the business.","conditions",["capacity","character","capital"],"");
+Q(17,"The most widely used, least expensive and most convenient source of short-term funding is:","Buy now, pay later from suppliers.","trade credit",["commercial paper","factoring","a term loan"],"");
+Q(17,"Invoice terms of '2/10, net 30' mean:","Discount for paying fast.","take 2% off if paid within 10 days; otherwise pay the full amount in 30 days",["pay 2% interest every 10 days","pay within 2 days or 30% penalty","pay 10% now and the rest in 30 days"],"Skipping the discount costs 2% for waiting 20 extra days.");
+Q(17,"A loan backed by something valuable, like property, that the lender can take if it's not repaid is:","Backed by collateral.","a secured loan",["an unsecured loan","a line of credit","commercial paper"],"");
+Q(17,"A set amount of unsecured short-term funds a bank will lend if available, but does NOT guarantee, is a:","Not guaranteed.","line of credit",["revolving credit agreement","term-loan agreement","mortgage bond"],"A revolving credit agreement IS guaranteed, for a fee.");
+Q(17,"Selling accounts receivable to a third party at a discount for cash is:","Selling, not borrowing.","factoring",["pledging","trade credit","commercial paper"],"Factoring is not a loan.");
+Q(17,"Unsecured promissory notes of $100,000 or more that mature in 270 days or less are:","Big firms' short-term IOUs.","commercial paper",["debenture bonds","term loans","trade credit"],"Only large, stable corporations can sell it.");
+Q(17,"The idea that the greater the risk a lender takes, the higher the interest rate is the:","More risk, more reward.","risk/return tradeoff",["time value of money","leverage","sinking fund"],"");
+Q(17,"A major tax advantage of debt financing over equity financing is that:","Which payment can be deducted?","interest is tax deductible",["dividends are tax deductible","debt never has to be repaid","lenders get no interest"],"Dividends come from after-tax income.");
+Q(17,"The date a bond's principal must be repaid is its:","When it 'matures'.","maturity date",["coupon date","par date","call date"],"");
+Q(17,"An unsecured bond backed only by the issuer's reputation is a:","No collateral.","debenture bond",["mortgage bond","convertible bond","green bond"],"Mortgage bonds are secured by collateral.");
+Q(17,"A reserve account where the issuer sets aside money over time to repay bondholders is a:","Saving up to repay.","sinking fund",["callable feature","line of credit","retained earnings account"],"");
+Q(17,"A bond the issuer can pay off before maturity is:","Call it in early.","callable",["convertible","cumulative","secured"],"Useful when interest rates drop.");
+Q(17,"An advantage of issuing bonds instead of stock is that:","Lenders don't get a vote.","bondholders don't vote, so management keeps control",["bonds never have to be repaid","interest is optional","bonds reduce the firm's debt"],"");
+Q(17,"The first time a company sells shares to the public is a(n):","First public sale.","initial public offering (IPO)",["secondary offering","stock split","bond issue"],"It happens in the primary market.");
+Q(17,"Owners of preferred stock usually:","Paid first, but no vote.","receive dividends before common shareholders but have no vote",["vote for the board of directors","never receive dividends","must be repaid at maturity"],"");
+Q(17,"Preferred stock on which missed dividends pile up and must be paid before common dividends is:","Accumulates.","cumulative",["callable","convertible","participating"],"");
+Q(17,"Large corporations' most favoured source of long-term capital is usually:","Profits they keep.","retained earnings",["commercial paper","factoring","credit cards"],"No interest, dividends, fees or new owners.");
+Q(17,"Money invested in new companies with great profit potential, in exchange for part ownership, is:","Investors in start-ups.","venture capital",["trade credit","commercial paper","a term loan"],"");
+Q(17,"Raising funds by borrowing to increase the firm's rate of return is:","Using borrowed money.","leverage",["factoring","equity financing","a sinking fund"],"Favourable when borrowed funds earn more than the interest cost.");
+Q(17,"Fixed-income investments that raise money for climate and environmental goals are:","Eco bonds.","green bonds",["junk bonds","debentures","penny stocks"],"Part of sustainable finance (ESG).");
+
+/* ---------- CH 18 ---------- */
+Q(18,"Canada's central bank, which runs monetary policy and issues bank notes, is the:","The central bank.","Bank of Canada",["CDIC","OSFI","Royal Bank of Canada"],"");
+Q(18,"The direct trading of goods or services for other goods or services is:","No money involved.","bartering",["factoring","arbitrage","short selling"],"");
+Q(18,"The standard of useful money that means it is hard to counterfeit is:","Can't be copied.","uniqueness",["portability","divisibility","durability"],"Portability, divisibility, stability, durability, uniqueness.");
+Q(18,"The world uses the U.S. dollar to measure value mainly because of its:","Everyone agrees on its value.","stability",["portability","durability","divisibility"],"");
+Q(18,"A digital currency issued by a country's central bank is a:","Issued by the central bank.","central bank digital currency (CBDC)",["cryptocurrency","stablecoin","debit card"],"Canada does NOT have one.");
+Q(18,"The three components of the Canadian financial system are:","Institutions, markets, and the systems that settle payments.","financial institutions, financial markets, and clearing and settlement systems",["banks, credit unions and insurers","the TSX, MX and CSE","OSFI, FCAC and CDIC"],"");
+Q(18,"CDIC insures eligible deposits up to:","Deposit insurance limit.","$100,000 per category",["$50,000 total","$250,000 per account","the full amount, including mutual funds"],"It does not cover mutual funds, stocks or crypto.");
+Q(18,"The two functions of securities markets are to:","Who uses the stock market?","help businesses raise long-term funds and give investors a place to buy and sell",["set interest rates and print money","insure deposits and regulate banks","collect taxes and pay dividends"],"");
+Q(18,"{N} sells 100 shares of {C} to another investor. How much does {C} receive?","Investor to investor.","nothing; this is the secondary market",["the full sale price","a 10% commission","the original IPO price"],"The company only gets money in the primary market.");
+Q(18,"Specialists who help companies issue new securities, and may buy the whole issue to resell it, are:","They underwrite new issues.","investment bankers",["stockbrokers","shop stewards","robo-advisors"],"");
+Q(18,"The condensed financial information a company must give investors before they buy is a:","Info sheet before buying.","prospectus",["balance sheet","stock quotation","grievance"],"Approved by the securities commission.");
+Q(18,"Securities in Canada are regulated by:","No national regulator.","provincial and territorial securities commissions",["one national securities regulator","the Bank of Canada alone","the CDIC"],"The 13 regulators coordinate through the CSA.");
+Q(18,"Canada's largest stock exchange is the:","In Toronto.","Toronto Stock Exchange (TSX)",["Montreal Exchange (MX)","OTC market","Canadian Securities Administrators"],"");
+Q(18,"How quickly an investor can get their money back out of an investment is:","Turning it into cash.","liquidity",["yield","duration","diversification"],"The 5 criteria: risk, yield, duration, liquidity, tax consequences.");
+Q(18,"The expected rate of return on an investment, like interest or dividends, is its:","What it pays you.","yield",["duration","liquidity","par value"],"");
+Q(18,"Buying several different types of investments to spread risk is:","Don't put all your eggs in one basket.","diversification",["leverage","short selling","buying on margin"],"");
+Q(18,"The first step in any investment program is to:","Know yourself.","analyze your risk tolerance",["buy blue-chip stocks","open a margin account","pick a stockbroker"],"");
+Q(18,"A market in which stock prices are rising is a:","Bulls charge upward.","bull market",["bear market","primary market","OTC market"],"Bears swipe down: falling prices.");
+Q(18,"Stocks of high-quality companies like BCE and Enbridge that pay regular dividends are:","Top quality, steady.","blue-chip stocks",["penny stocks","growth stocks","junk stocks"],"");
+Q(18,"High-risk stocks selling for less than $2 (some say $5) are:","Cheap and risky.","penny stocks",["blue-chip stocks","income stocks","preferred stocks"],"");
+Q(18,"Stock indexes like the S&P/TSX Composite are used to:","They measure the trend.","measure the trend of the stock market",["set interest rates","insure investors","regulate brokers"],"");
+Q(18,"When interest rates rise, the prices of existing bonds usually:","They move opposite.","fall",["rise","stay the same","double"],"Bond prices move inversely with interest rates.");
+Q(18,"A fund that trades on an exchange throughout the day like a stock is a(n):","Trades all day.","exchange-traded fund (ETF)",["mutual fund","GIC","pension fund"],"Mutual funds are priced once, at the end of the day.");
+Q(18,"Mutual funds help small investors diversify because they:","Pooled money.","pool many investors' money to buy many different securities",["guarantee returns","are insured by CDIC","only buy one company's stock"],"Plus professional management.");
+Q(18,"A mutual fund designed to match a market index's performance is a(n):","Matches the index.","index fund",["load fund","closed-end fund","hedge fund"],"Low cost.");
+Q(18,"Buying stock with money partly borrowed from a broker is:","Borrowing to buy.","buying on margin",["short selling","diversifying","underwriting"],"Losses are magnified; a margin call can force you to add cash.");
+Q(18,"Selling borrowed shares, hoping to buy them back later at a lower price, is:","Betting the price falls.","short selling",["buying on margin","a stock split","dollar-cost averaging"],"Risky: if the price rises, losses have no limit.");
+Q(18,"Short selling makes sense when an investor expects a stock's price to:","Profit from a drop.","fall",["rise","stay flat","double"],"");
+Q(18,"Buying stock on margin is risky because:","Borrowed money.","losses are magnified and the broker can issue a margin call",["the government owns the shares","you can never sell the shares","dividends stop forever"],"You can lose more than you put in.");
+Q(18,"Automated online tools that use algorithms to manage an investor's money are:","Robots for investing.","robo-advisors",["investment bankers","stockbrokers","securities commissions"],"");
+Q(18,"A central counterparty (CCP) in a financial market infrastructure:","Stands in the middle of trades.","becomes the buyer to every seller and the seller to every buyer",["sets interest rates","insures deposits","issues bank notes"],"So contracts are honoured even if one side fails.");
+Q(18,"Why would someone choose a GIC over stocks?","Safety first.","it is safe and guaranteed, though returns are lower",["it has the highest growth potential","it can be sold any time without penalty","it pays the highest dividends"],"Money is locked in until maturity.");
+
+/* ---------- GLOSSARY (auto two-way questions) ---------- */
+const G={
+11:[["Motivation","the overall desire to excel"],["Intrinsic reward","the good feeling you get from doing a good job"],["Extrinsic reward","something given to you by someone else as recognition for good work"],["Hawthorne effect","people behave differently when they know they are being studied"],["Hygiene factors","job factors that can cause dissatisfaction if missing but don't necessarily motivate if increased"],["Motivators","job factors that cause employees to be productive and give them satisfaction"],["Goal-setting theory","the idea that ambitious but attainable goals can motivate workers if accepted and supported"],["Expectancy theory","effort depends on workers' expectations of the outcome"],["Equity theory","employees try to maintain equity between inputs and outputs compared to others"],["Job enrichment","motivating workers through the job itself by adding responsibility and achievement"],["Job enlargement","combining a series of tasks into one challenging assignment"],["Job rotation","moving employees from one job to another"],["Autonomy","the freedom and independence a worker has in scheduling and procedures"],["Task identity","doing an identifiable piece of work from start to finish"]],
+12:[["Human resource management","determining human resource needs and then recruiting, selecting, developing, motivating, evaluating, compensating and scheduling employees"],["Job analysis","a study of what employees in various job titles do"],["Job description","a summary of a job's objectives, duties, working conditions and tools"],["Job specification","a summary of the minimum qualifications needed for a job"],["Recruitment","getting the right number of the right people at the right time"],["Selection","gathering information to decide who should be hired"],["Contingent workers","workers who don't have regular, full-time employment"],["Orientation","introducing new employees to the organization and its policies"],["Vestibule training","classroom training on equipment similar to the real job"],["Job simulation","equipment that duplicates job conditions so people learn safely"],["Mentor","a manager who coaches, guides and sponsors a lower-level employee"],["Pay equity","equal pay for work of equal value"],["Employment equity","increasing opportunities for four groups that faced past discrimination"],["Flextime","employees choose their hours around required core time"],["Job sharing","two or more part-timers share one full-time job"]],
+13:[["Labour union","an employee organization that represents members in negotiations with management"],["Certification","a Labour Relations Board recognizes a union as the bargaining agent"],["Decertification","workers take away a union's right to represent them"],["Collective bargaining","union and management negotiate a contract for workers"],["Closed shop","new hires must already be union members"],["Union shop","new hires must join the union within a short time"],["Agency shop","workers needn't join but must pay union dues"],["Open shop","workers are free to join the union or not and to pay dues or not"],["Grievance","a formal complaint that the labour contract isn't being followed"],["Shop steward","a union official at the workplace who represents employees daily"],["Mediation","a neutral third party suggests solutions; not binding"],["Arbitration","an outside party makes a binding decision"],["Conciliation","a government-appointed third party explores solutions"],["Lockout","management temporarily closes the business to pressure workers"],["Injunction","a court order to do or stop doing something"],["Strikebreakers","replacement workers hired during a strike"],["Givebacks","benefits a union gives up from earlier contracts to save jobs"]],
+14:[["Marketing","activities that facilitate mutually satisfying exchanges"],["Marketing concept","customer orientation, service orientation and profit orientation"],["Customer relationship management","learning about customers and satisfying them over time to build loyalty"],["Marketing mix","product, price, place and promotion"],["Primary data","data you collect yourself"],["Secondary data","data already collected by others"],["Focus group","a small group that discusses a product with a moderator"],["Environmental scanning","watching global, technological, social, competitive, economic and legal factors"],["Market segmentation","dividing the market into groups with similar characteristics"],["Target marketing","choosing which segments the firm can serve profitably"],["Niche marketing","focusing on small but profitable segments"],["One-to-one marketing","a unique marketing mix for each customer"],["Positioning","the place a product holds in customers' minds"],["Cognitive dissonance","doubt after making a purchase"],["Greenwashing","environmental claims a company can't back up"]],
+15:[["Total product offer","everything customers evaluate when deciding to buy"],["Product line","a group of similar products aimed at a similar market"],["Product mix","all the product lines a firm offers"],["Brand equity","the value of a brand name and its symbols"],["Brand loyalty","customers satisfied and committed to buying a brand again"],["Break-even point","where sales revenue equals all costs"],["Skimming price strategy","pricing a new product high to recover costs while competition is low"],["Penetration price strategy","pricing a new product low to attract buyers and discourage rivals"],["Price leadership","dominant firms set prices that competitors follow"],["Wholesaler","an intermediary that sells to other organizations"],["Retailer","an intermediary that sells to final consumers"],["Exclusive distribution","one outlet per geographic area"],["Intensive distribution","putting products in as many outlets as possible"],["Integrated marketing communication","combining all promotional tools into one consistent strategy"],["Publicity","unpaid media coverage the firm can't control"],["Sales promotion","short-term activities that stimulate buying and dealer interest"]],
+16:[["Accounting","recording, classifying, summarizing and interpreting financial transactions"],["Bookkeeping","recording business transactions"],["Managerial accounting","information for managers inside the firm"],["Financial accounting","information for people outside the firm"],["Auditing","reviewing the records used to prepare financial statements"],["Balance sheet","a firm's financial condition on a specific date"],["Income statement","revenues, costs and expenses over a period, showing profit or loss"],["Statement of cash flows","cash receipts and payments from operating, investing and financing"],["Assets","economic resources owned by the firm"],["Liabilities","what the business owes to others"],["Owners' equity","assets minus liabilities"],["Liquidity","how fast an asset can be converted into cash"],["Retained earnings","accumulated profits kept in the business"],["Gross profit","net sales minus cost of goods sold"],["Depreciation","writing off a tangible asset's cost over its useful life"],["Ratio analysis","assessing a firm's condition using ratios from its statements"]],
+17:[["Finance","acquiring funds for the firm and managing them"],["Capital budget","spending plans for major asset purchases"],["Cash budget","estimated cash inflows and outflows for a period"],["Operating (master) budget","the sum of all other budgets; the most detailed"],["Financial control","comparing actual results with the budget"],["Trade credit","buying goods now and paying later"],["Line of credit","unsecured short-term funds a bank will lend if available, not guaranteed"],["Revolving credit agreement","a guaranteed line of credit, for a fee"],["Factoring","selling accounts receivable at a discount"],["Commercial paper","unsecured notes of $100,000+ maturing in 270 days or less"],["Debt financing","funds raised through borrowing that must be repaid"],["Equity financing","funds raised by selling ownership or from retained earnings"],["Sinking fund","money set aside over time to repay bonds"],["Venture capital","money invested in new firms with great profit potential"],["Leverage","borrowing to increase the firm's rate of return"],["Risk/return tradeoff","the greater the risk, the higher the interest rate"]],
+18:[["Money","anything people generally accept as payment"],["Barter","trading goods or services directly for others"],["Security","a transferable certificate of ownership of a stock, bond or similar"],["Primary market","where new securities are sold and the company gets the money"],["Secondary market","where investors trade with each other"],["Prospectus","condensed financial information given to investors before buying"],["Stock exchange","an organization whose members buy and sell securities"],["Diversification","buying several types of investments to spread risk"],["Bull market","a market with rising prices"],["Bear market","a market with falling prices"],["Stock split","issuing two or more shares for every one outstanding"],["Mutual fund","pools investors' money to buy securities, run by professionals"],["Exchange-traded fund","a collection of securities that trades on an exchange like a stock"],["Index fund","a fund designed to match a market index"],["Buying on margin","buying stock with money borrowed from a broker"],["Short selling","selling borrowed shares hoping to buy them back cheaper"]]};
+
+/* ---------- helpers ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const $=n=>"$"+Math.round(n).toLocaleString("en-CA");
+const $c=n=>"$"+n.toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(Math.round(n*10)/10)+"%";
+const fill=(s,N,C)=>s.split("{N}").join(N).split("{C}").join(C);
+const uniq=(r,w)=>{const out=[];for(const x of w){if(x!==r&&!out.includes(x))out.push(x)}return out.slice(0,3)};
+
+/* ---------- number generators (new numbers every time) ---------- */
+const M=[
+[16,"cr",()=>{const r=pick([1.25,1.5,2,2.5,3,0.8,4]);const cl=ri(3,20)*10000;const ca=cl*r;return{q:`{C} has current assets of ${$(ca)} and current liabilities of ${$(cl)}. What is its current ratio?`,p:"Current ratio = current assets ÷ current liabilities.",r:r.toFixed(2),w:[(cl/ca).toFixed(2),(r+1).toFixed(2),(r*2).toFixed(2),(r/2).toFixed(2)],e:`${$(ca)} ÷ ${$(cl)} = ${r.toFixed(2)}. Your prof's target is above 2, so this is ${r>2?"healthy":r==2?"right at the target":"below the target"}.`}}],
+[16,"at",()=>{const cl=ri(4,12)*10000,cash=ri(2,8)*5000,ar=ri(2,8)*5000,ms=ri(0,4)*5000,inv=ri(4,12)*10000;const r=(cash+ar+ms)/cl;return{q:`{C} has cash of ${$(cash)}, accounts receivable of ${$(ar)}, marketable securities of ${$(ms)}, inventory of ${$(inv)} and current liabilities of ${$(cl)}. What is its acid-test (quick) ratio?`,p:"Quick ratio = (cash + receivables + marketable securities) ÷ current liabilities. Leave inventory out.",r:r.toFixed(2),w:[((cash+ar+ms+inv)/cl).toFixed(2),(cash/cl).toFixed(2),((cash+ar+ms)/(cl+inv)).toFixed(2),(r+0.5).toFixed(2)],e:`(${$(cash)} + ${$(ar)} + ${$(ms)}) ÷ ${$(cl)} = ${r.toFixed(2)}. Inventory is left out. Target: above 1.`}}],
+[16,"de",()=>{const oe=ri(4,20)*25000,r=pick([0.5,0.75,1,1.5,2,2.5,3]),tl=oe*r;return{q:`{C} has total liabilities of ${$(tl)} and owners' equity of ${$(oe)}. What is its debt-to-owners'-equity ratio?`,p:"D/E = total liabilities ÷ owners' equity.",r:r.toFixed(2),w:[(oe/tl).toFixed(2),(tl/(tl+oe)).toFixed(2),(r+1).toFixed(2),(r*2).toFixed(2)],e:`${$(tl)} ÷ ${$(oe)} = ${r.toFixed(2)}. ${r>2?"Above 2 = highly leveraged.":r<1?"Below 1 = conservative.":"Between 1 and 2 = normal range."}`}}],
+[16,"ros",()=>{const s=ri(5,40)*50000,rp=pick([4,5,6,8,10,12,15]),ni=s*rp/100;return{q:`{C} had net sales of ${$(s)} and net income of ${$(ni)}. What is its return on sales?`,p:"Return on sales = net income ÷ net sales.",r:rp+"%",w:[(rp*2)+"%",(100-rp)+"%",pct(rp/2)],e:`${$(ni)} ÷ ${$(s)} = ${rp}%. That's ${rp} cents of profit per dollar of sales.`}}],
+[16,"roe",()=>{const oe=ri(4,20)*50000,rp=pick([8,10,12,15,18,20,25]),ni=oe*rp/100,ta=oe*ri(2,4);return{q:`{C} earned net income of ${$(ni)}. Its owners' equity is ${$(oe)} and total assets are ${$(ta)}. What is its return on equity?`,p:"Return on equity = net income ÷ owners' equity. Total assets is extra info.",r:rp+"%",w:[pct(ni/ta*100),(rp*2)+"%",pct(rp/2)],e:`${$(ni)} ÷ ${$(oe)} = ${rp}%. Prof's slides: minimum around 20–25%.`}}],
+[16,"eps",()=>{const sh=ri(2,20)*10000,e=pick([0.5,0.75,1,1.25,1.5,2,2.5,3]),ni=sh*e;return{q:`{C} had net income of ${$(ni)} and ${sh.toLocaleString("en-CA")} common shares outstanding. What are its earnings per share?`,p:"EPS = net income ÷ number of common shares.",r:$c(e),w:[$c(e*2),$c(e/2),$c(e*10)],e:`${$(ni)} ÷ ${sh.toLocaleString("en-CA")} = ${$c(e)} per share.`}}],
+[16,"gp",()=>{const rev=ri(10,40)*25000,cogs=Math.round(rev*pick([0.4,0.5,0.6])),ox=ri(2,8)*20000;return{q:`{C} had revenue of ${$(rev)}, cost of goods sold of ${$(cogs)} and operating expenses of ${$(ox)}. What is its gross profit?`,p:"Gross profit = revenue − cost of goods sold. Operating expenses come later.",r:$(rev-cogs),w:[$(rev-cogs-ox),$(rev-ox),$(cogs+ox)],e:`${$(rev)} − ${$(cogs)} = ${$(rev-cogs)}. Subtracting operating expenses would give net income before taxes.`}}],
+[16,"ni",()=>{const rev=ri(10,40)*25000,cogs=Math.round(rev*pick([0.4,0.5])),ox=ri(2,6)*20000;const nb=rev-cogs-ox;return{q:`{C} had revenue of ${$(rev)}, cost of goods sold of ${$(cogs)} and operating expenses of ${$(ox)}. What is its net income before taxes?`,p:"Revenue − COGS = gross profit. Then subtract operating expenses.",r:$(nb),w:[$(rev-cogs),$(rev-ox),$(nb+cogs),$(rev-cogs+ox),$(nb+ox+ox)],e:`Gross profit ${$(rev-cogs)} − operating expenses ${$(ox)} = ${$(nb)}.`}}],
+[16,"sh",()=>{const par=pick([1,2,4,5,10]),sh=ri(2,30)*10000,cs=par*sh;return{q:`{C}'s balance sheet shows common stock of ${$(cs)}, with a par value of ${$c(par)} per share. How many shares are outstanding?`,p:"Shares = common stock value ÷ par value.",r:sh.toLocaleString("en-CA"),w:[(cs*par).toLocaleString("en-CA"),(sh*2).toLocaleString("en-CA"),Math.round(sh/10).toLocaleString("en-CA")],e:`${$(cs)} ÷ ${$c(par)} = ${sh.toLocaleString("en-CA")} shares.`}}],
+[15,"be",()=>{const d=pick([5,8,10,12,15,20,25]),vc=ri(2,20),p=vc+d,u=ri(2,30)*500,fc=u*d;return{q:`{C} has fixed costs of ${$(fc)}. Each unit sells for ${$c(p)} and has a variable cost of ${$c(vc)}. What is the break-even point?`,p:"Break-even = fixed costs ÷ (price − variable cost).",r:u.toLocaleString("en-CA")+" units",w:[Math.round(fc/p).toLocaleString("en-CA")+" units",Math.round(fc/vc).toLocaleString("en-CA")+" units",Math.round(fc/(p+vc)).toLocaleString("en-CA")+" units"],e:`${$(fc)} ÷ (${$c(p)} − ${$c(vc)}) = ${$(fc)} ÷ ${$c(d)} = ${u.toLocaleString("en-CA")} units.`}}],
+[17,"bond",()=>{const rate=pick([3,3.5,4,4.5,5,6,7]),n=pick([1,5,10,20]),yr=1000*n*rate/100;return{q:`{N} owns ${n} ${n>1?"bonds":"bond"} with a face value of $1,000 each and a ${rate}% coupon rate. How much interest does {N} earn per year?`,p:"Interest = face value × coupon rate.",r:$c(yr),w:[$c(yr/2),$c(yr*10),$c(rate*n)],e:`${n} × $1,000 × ${rate}% = ${$c(yr)} a year, usually paid in two instalments of ${$c(yr/2)}.`}}],
+[18,"cg",()=>{const b=ri(10,60),s=b+ri(5,40),n=pick([50,100,200,250]);return{q:`{N} bought ${n} shares at ${$c(b)} and sold them at ${$c(s)}. What is the capital gain?`,p:"Capital gain = (selling price − buying price) × number of shares.",r:$c((s-b)*n),w:[$c(s*n),$c(s-b),$c(b*n)],e:`(${$c(s)} − ${$c(b)}) × ${n} = ${$c((s-b)*n)}.`}}],
+[18,"split",()=>{const k=pick([2,3,4]),n=pick([50,100,200]),p=k*ri(10,40);return{q:`{N} owns ${n} shares of {C} worth ${$c(p)} each. The company does a ${k}-for-1 stock split. What does {N} own afterward?`,p:"A split gives more shares at a lower price. Total value stays the same.",r:`${n*k} shares at ${$c(p/k)}`,w:[`${n} shares at ${$c(p/k)}`,`${n*k} shares at ${$c(p)}`,`${n/2} shares at ${$c(p*2)}`],e:`${n} × ${k} = ${n*k} shares; ${$c(p)} ÷ ${k} = ${$c(p/k)}. Total value is unchanged.`}}],
+[18,"dy",()=>{const p=pick([20,25,40,50,80,100]),y=pick([2,2.5,3,4,5]),d=p*y/100;return{q:`{C}'s stock trades at ${$c(p)} and pays an annual dividend of ${$c(d)} per share. What is the dividend yield?`,p:"Dividend yield = annual dividend ÷ share price.",r:y+"%",w:[(y*2)+"%",pct(y/2),pct(p/d)],e:`${$c(d)} ÷ ${$c(p)} = ${y}%.`}}],
+[18,"mc",()=>{const p=pick([12,20,35,50,80]),m=pick([2,5,10,25]);return{q:`{C}'s shares trade at ${$c(p)} and it has ${m} million shares outstanding. What is its market capitalization?`,p:"Market cap = share price × shares outstanding.",r:$(p*m)+" million",w:[$(p*m*10)+" million",$(p*m/10)+" million",$(p+m)+" million"],e:`${$c(p)} × ${m} million = ${$(p*m)} million.`}}]];
+
+/* ---------- EXPANSION PACK ---------- */
+/* CH 11 */
+Q(11,"Which of these is a MOTIVATOR in Herzberg's theory?","Motivators are about the job itself.","opportunity for advancement",["job security","supervisor's friendliness","company policies and rules"],"Motivators: achievement, recognition, the work itself, growth, advancement, responsibility.");
+Q(11,"Which of these is a HYGIENE (maintenance) factor in Herzberg's theory?","Hygiene = the environment around the job.","status",["sense of achievement","interest in the work itself","importance of responsibility"],"Hygiene: pay, status, security, policies, supervision, working conditions, relationships.");
+Q(11,"Herzberg focused mainly on:","What did he study: the boss's style or the work?","the content of work rather than the style of management",["the style of management rather than the work","physical lighting levels","worker IQ"],"From your prof's slides.");
+Q(11,"According to Maslow, which needs motivate behaviour?","Satisfied needs stop pushing you.","only needs that are not yet satisfied",["only physical needs","only needs that are already met","all needs equally at all times"],"Once a need is satisfied, it no longer motivates.");
+Q(11,"Recognition, status and wanting to stand out from the group are ________ needs.","Feeling respected.","esteem",["social","safety","physiological"],"Esteem = recognition and status.");
+Q(11,"The need for self-fulfillment, personal growth and reaching your potential is:","The top of the pyramid.","self-actualization",["esteem","social","safety"],"The highest level of Maslow's hierarchy.");
+Q(11,"An awards banquet for {C}'s top salespeople mainly appeals to which Maslow need?","Being recognized in front of others.","esteem",["safety","physiological","self-actualization"],"Recognition and status = esteem.");
+Q(11,"McGregor's first step for making empowerment a real motivator is to:","Ask before you act.","find out what people think the problems are",["set strict new rules","cut staff","raise everyone's pay"],"Then let them design solutions, then get out of the way.");
+Q(11,"Under Theory Y, the average worker's intellectual potential is:","Is it fully used?","only partially recognized",["fully used","unimportant to the job","lower than managers'"],"Theory Y believes people can do far more than they're usually allowed to.");
+Q(11,"A Theory X manager is usually:","Watching everyone.","very busy, watching people closely and telling them what to do",["relaxed and hands-off","focused on employee creativity","letting workers set their own goals"],"From your prof's slides.");
+Q(11,"Goal-setting theory says goals motivate when they are:","What kind of goals work?","ambitious but attainable, accepted, and supported with feedback",["easy and never measured","set secretly by top managers","impossible to reach"],"Goals also need supportive organizational conditions.");
+Q(11,"Management by objectives can fail when:","When goals aren't really shared.","top management forces goals that aren't truly agreed on",["employees help set the goals","goals are reviewed regularly","feedback is given often"],"Employee involvement is essential to MBO.");
+Q(11,"MBO works best in:","Stable or changing conditions?","relatively stable situations where long-range plans can be made",["fast-changing crises","companies with no managers","one-time emergencies"],"From your prof's slides.");
+Q(11,"Which is one of Vroom's five steps for managers?","Rewards must follow performance.","guarantee rewards tied to performance",["rotate jobs every week","pay everyone exactly the same","remove all goals"],"Also: find valued rewards, set desired standard, make it attainable, make rewards adequate.");
+Q(11,"According to expectancy theory, individual expectations:","Are everyone's the same?","vary from person to person",["are the same for everyone","never affect effort","depend only on pay"],"That's why managers must learn what each employee values.");
+Q(11,"Equity judgments are based on:","How fair it seems.","perceptions of fairness, which can be wrong",["exact pay data only","company policy only","union contracts only"],"Clear, frequent communication fixes wrong perceptions.");
+Q(11,"{N} learns a co-worker doing the same job at {C} earns more. Under equity theory, {N} is most likely to:","What happens when things feel unfair?","reduce effort or look for another job",["work harder for free","ask for less pay","become more loyal"],"Perceived inequity lowers effort and raises turnover.");
+Q(11,"Which is NOT one of the five job characteristics in job enrichment?","Skill variety, task identity, task significance, autonomy, feedback.","job security",["skill variety","task significance","feedback"],"Job security is a Herzberg hygiene factor, not a job characteristic.");
+Q(11,"The extent to which a job uses many different skills is:","Variety of skills.","skill variety",["task identity","autonomy","task significance"],"");
+Q(11,"Job enrichment is based on Herzberg's:","Higher-level factors.","motivators",["hygiene factors","Theory X","time-motion studies"],"Responsibility, achievement and recognition.");
+Q(11,"Breaking a job into simple steps and assigning people to each step is:","Opposite of enrichment.","job simplification",["job enlargement","job enrichment","job rotation"],"It creates efficiency but can be boring.");
+Q(11,"Which helps build open communication at work?","What encourages people to speak up?","creating a culture that rewards listening",["punishing complaints","using vague messages","limiting who can talk to managers"],"Also: train supervisors to listen, remove barriers, ask what matters to employees.");
+Q(11,"Mayo's explanation of the Hawthorne results included all of the following EXCEPT:","Three of these are on the slide.","workers feared losing their jobs",["they felt like a social group","they were involved in planning the experiments","they enjoyed the special atmosphere"],"Human and psychological factors explained the results.");
+Q(11,"The sense of accomplishment employees feel from performing their jobs well is:","Feeling good about the job.","job satisfaction",["employee morale","motivation","equity"],"Morale = the mental attitude toward the workplace.");
+Q(11,"The mental attitude employees have toward their workplace is:","Overall mood about work.","employee morale",["job satisfaction","engagement score","motivation"],"When job satisfaction is high, morale is usually high too.");
+Q(11,"Which is a cost of job dissatisfaction?","What does unhappiness cost a company?","higher recruiting and training costs from turnover",["lower absenteeism","fewer grievances","more engaged workers"],"Also lower productivity and more mistakes.");
+Q(11,"Reinforcement (rewards and punishment) is most effective when employees are:","Learning something new.","trying to master new skills or behaviours",["already experts","about to retire","working alone with no feedback"],"From your prof's slides.");
+Q(11,"Giving employees a say in how they do their jobs and how the company is run is:","People get a voice.","participative management",["scientific management","job simplification","Theory X management"],"It increases commitment and satisfaction.");
+Q(11,"Modified work schedules increase job satisfaction mainly by:","Fitting life and work together.","letting people fit work around personal or community obligations",["cutting everyone's pay","removing all deadlines","adding more supervision"],"Flextime, compressed weeks, telecommuting, work-share.");
+Q(11,"Frederick Taylor's time-motion studies:","Timing each piece of a job.","break a job into tasks and measure the time each task takes",["survey workers about their feelings","measure lighting levels","rank workers' needs"],"Used to find the one best way to do the job.");
+
+/* CH 12 */
+Q(12,"HRM has taken on a bigger role mainly because:","Good people are harder to find.","qualified workers are scarcer as jobs need more specialized training",["laws no longer apply to hiring","there are too many applicants for every job","machines have replaced HR"],"So recruiting and keeping people is more important and harder.");
+Q(12,"Forecasting future HR needs is a big issue partly because of:","A large generation is retiring.","aging baby boomers",["falling university enrolment","the end of unions","lower minimum wages"],"From your prof's slides.");
+Q(12,"Hiring temporary workers makes the most sense when labour demand is:","Up and down.","seasonal or unstable",["steady all year","guaranteed for 10 years","fully automated"],"");
+Q(12,"Firms usually hire headhunters or employment agencies when they:","Why pay outsiders?","lack the in-house expertise or time to recruit",["have too many HR staff","want to avoid all fees","only hire internally"],"Check fees and guarantee periods.");
+Q(12,"Compared with permanent workers, contingent workers usually:","Fewer perks.","get fewer benefits and earn less",["get more benefits","always earn more","are guaranteed lifetime jobs"],"Many like the flexibility.");
+Q(12,"The most common reason firms hire contingent workers is:","Why not full-time staff?","a varying need for employees",["to avoid all laws","to replace managers","to reduce training to zero"],"");
+Q(12,"Many companies now rely on ________ interviewing rather than gut feeling.","Asking about past behaviour.","behavioural",["unstructured","random","group-only"],"From your prof's slides.");
+Q(12,"According to your prof's slides, the number one reason good candidates get rejected is:","Small mistakes on paper.","spelling and grammar errors",["too much experience","asking for benefits","applying online"],"Pay attention to details on applications.");
+Q(12,"Employment tests are acceptable when they:","Must be fair and relevant.","relate directly to job performance",["test personal beliefs","are given only to some groups","have nothing to do with the job"],"Skills, personality and leadership tests are common.");
+Q(12,"Companies do background investigations mainly because:","Can you trust the resume?","people sometimes embellish their abilities",["it's required for every job by law","it replaces interviews","it sets the pay"],"Check references, past jobs and education.");
+Q(12,"A series of events that helps new hires understand how to succeed in their job and how it fits the business is:","Beyond day one.","onboarding",["vestibule training","job rotation","a 360-degree review"],"Similar to orientation but longer-lasting.");
+Q(12,"On-the-job training works best for:","Learn by doing.","low-skill, repetitive jobs",["highly dangerous jobs","senior executives only","jobs requiring university degrees"],"Easy and effective.");
+Q(12,"Training that happens away from the workplace, such as courses and seminars, is:","Away from work.","off-the-job training",["on-the-job training","apprenticeship","onboarding"],"");
+Q(12,"The key advantage of online training is:","Same lessons for everyone, any time.","consistent content for many employees at convenient times",["it needs no technology","it replaces all managers","it is always in person"],"");
+Q(12,"Management development programs include all of the following EXCEPT:","Three are for managers.","vestibule training",["on-the-job coaching","understudy positions","job rotation"],"The fourth is off-the-job courses and training.");
+Q(12,"Building and maintaining contacts with key managers inside and outside your organization is:","Who you know.","networking",["mentoring","onboarding","recruiting"],"An informal development system.");
+Q(12,"Your prof's slides say the person responsible for an employee's performance evaluation should be the:","Closest boss.","direct supervisor",["CEO","HR clerk","union steward"],"");
+Q(12,"At minimum, a performance review should be given:","How often?","once a year",["once every five years","only when someone is fired","never"],"Continuous reviews via apps are a growing trend.");
+Q(12,"The real value of a performance appraisal comes from:","What happens after.","the coaching and counselling that follows",["the rating number itself","filing the form","comparing workers publicly"],"From your prof's slides.");
+Q(12,"The Hay system of compensation is based on:","Job grades.","job grades with pay ranges based on knowledge, problem solving and accountability",["piece rates","commission only","seniority only"],"Devised by Edward Hay.");
+Q(12,"The most commonly used pay structure pays people:","What the job is worth outside.","relative to the market value of their job",["all the same amount","only by seniority","by coin flip"],"Market-based pay structure.");
+Q(12,"Pay that rises as an employee learns new skills is:","More skills, more pay.","skill-based pay",["commission","profit-sharing","piecework"],"Related to individual and team growth.");
+Q(12,"With team-based pay, outstanding team players should:","Don't ignore stars.","also be recognized separately",["be paid less","never be singled out","leave the team"],"Reward individual contributions too.");
+Q(12,"Sick-leave pay, tuition reimbursement, pension plans and health plans are:","Extras beyond pay.","fringe benefits",["wages","commissions","bonuses"],"");
+Q(12,"Benefits that come from voluntary employer programs or union contracts are:","Not required by law.","discretionary benefits",["statutory benefits","legally required benefits","deductions"],"");
+Q(12,"Vacation pay, holiday pay and overtime pay are:","Required by labour standards.","legally required benefits",["discretionary benefits","soft benefits","stock options"],"");
+Q(12,"Alternatives to home-based work such as shared desks in the office are called:","Booking a desk.","hotelling or hot-desking",["job sharing","flextime","telecommuting"],"From your prof's slides.");
+Q(12,"On average, Canadian women earn about ________ for every dollar men earn.","The gender wage gap.","89 cents",["50 cents","75 cents","exactly $1"],"From your prof's slides.");
+Q(12,"Discrimination against a majority group as a result of policies to correct past discrimination is called:","The reverse.","reverse discrimination",["pay equity","employment equity","inclusion"],"");
+Q(12,"Which document specifically allows employment equity as a way to fix long-standing discrimination?","Canada's constitution.","the Canadian Charter of Rights and Freedoms",["the Canada Labour Code","the Income Tax Act","the Bank Act"],"");
+Q(12,"A job analysis produces which two documents?","Job and person.","a job description and a job specification",["a resume and a cover letter","a budget and a forecast","an appraisal and a contract"],"");
+Q(12,"Which is a disadvantage of a compressed workweek?","Fewer days, but...","long, tiring workdays",["more commuting","less time off","lower pay"],"");
+Q(12,"Which is a disadvantage of job sharing?","Two people, one job.","handoff and communication problems",["no flexibility","higher absenteeism","losing skilled workers"],"");
+
+/* CH 13 */
+Q(13,"A union of unskilled and semi-skilled workers in mass-production industries like auto manufacturing is a(n):","Factory workers.","industrial union",["craft union","directly chartered union","independent local"],"From your prof's slides.");
+Q(13,"By law, unions must be:","Run fairly.","democratic and financially accountable to their members",["owned by the government","run by management","secret from members"],"All unions have constitutions registered with labour boards.");
+Q(13,"Unifor represents about:","A big private-sector union.","315,000 workers in many industries",["700,000 public employees","only federal employees","only teachers"],"CUPE is larger, with 700,000+.");
+Q(13,"PSAC mainly represents:","Public Service Alliance.","federal government employees",["auto workers","longshore workers","nurses only"],"");
+Q(13,"The unionization rate (union density) is the percentage of employed people who:","Members only.","are union members",["are covered by any agreement","work part-time","are on strike"],"");
+Q(13,"Most workers in Canada are protected by the employment laws of:","Which level, mostly?","their province or territory",["the city","the federal government only","their employer"],"The rest work in federally covered jobs.");
+Q(13,"Which workplace right lets employees learn about dangers on the job?","Knowing the risks.","the right to know about workplace hazards",["the right to strike any time","the Rand Formula","the right to arbitration"],"");
+Q(13,"An advantage of union membership is:","Strength in numbers.","better negotiating power as a group",["promotion based only on merit","no dues","no seniority rules"],"");
+Q(13,"A disadvantage of union membership is that:","Pay by years.","older employees may earn more regardless of skill",["members are never protected","wages are always lower","there are no benefits"],"");
+Q(13,"A Labour Relations Board works:","Like a court, but...","more informally than a court but with the full authority of the law",["with no legal power","only for management","only during elections"],"");
+Q(13,"If a shop steward can't settle a grievance:","Next step.","a formal grievance process begins",["the union is decertified","a lockout starts","the worker is fired"],"It may end in arbitration.");
+Q(13,"A strike usually happens after:","Members decide.","a strike vote by union members",["a lockout ends","a court order","management agrees"],"");
+Q(13,"Lockouts are rarely used because:","Who else gets hurt?","they also hurt the business",["they are illegal","they cost nothing","workers like them"],"");
+Q(13,"The minister of labour may impose binding arbitration in disputes involving:","Too important to stop.","essential services like railways, ports or ambulances",["small family shops","volunteer groups","online stores only"],"From your prof's slides.");
+Q(13,"Back-to-work legislation is sometimes used to:","Hurry things up.","speed up stalled negotiations",["certify a new union","increase union dues","start a strike"],"Usually after failed talks or public pressure.");
+Q(13,"A concern about executive pay is that executives often receive:","Even when things go badly.","high compensation in both good times and bad",["no bonuses ever","less than front-line workers","only stock and no salary"],"");
+Q(13,"A defence of high executive pay is that executives:","Their side.","carry personal liability and work long hours running huge firms",["work part-time","have no responsibility","are union members"],"From your prof's slides.");
+Q(13,"Management and unions often clash because management is responsible for:","Management's main goal.","producing a profit",["setting union dues","running strikes","certifying unions"],"Managers must make hard decisions.");
+Q(13,"The Rand Formula, which created the agency shop, came from Justice Ivan Rand in:","Right after WWII.","1946",["1872","1967","2001"],"");
+Q(13,"Workers' compensation, minimum wage, vacations and pension plans are described in your prof's slides as:","When did these appear?","relatively recent developments that unions helped win",["ancient laws from the 1600s","rights unions opposed","rules only for managers"],"");
+Q(13,"A collective agreement covers:","For how long?","a specific period of time",["a worker's whole career","one day","only the first week"],"Then it's renegotiated.");
+Q(13,"Workers originally formed unions to protect themselves from:","Why unite?","intolerable working conditions and unfair treatment",["high profits","too much vacation","government taxes"],"");
+Q(13,"Which is a MANAGEMENT tactic in a labour dispute?","The company side.","hiring strikebreakers",["picketing","work-to-rule","a primary boycott"],"Also lockouts and injunctions.");
+Q(13,"Which is a UNION tactic in a labour dispute?","The workers' side.","picketing",["a lockout","an injunction","hiring replacement workers"],"Also strikes, boycotts and work-to-rule.");
+Q(13,"Which tactic does your prof's list put under BOTH union and management?","Both sides use the media.","publicity",["lockouts","strikebreakers","work-to-rule"],"");
+
+/* CH 14 */
+Q(14,"The Canadian Marketing Association defines marketing as business practices that plan and present products in ways that build:","Relationships.","effective customer relationships",["the lowest possible prices","the largest factories","government approval"],"");
+Q(14,"Today, marketing is mostly about:","Who is being helped?","helping the buyer buy",["helping the seller sell","pushing products at any cost","cutting costs only"],"E.g., researching cars online before visiting a dealer.");
+Q(14,"The production era lasted from the first European settlers until about the:","Before mass production.","early 1900s",["1950s","1990s","2010s"],"Demand exceeded supply.");
+Q(14,"The selling era began by the 1920s mainly because:","Factories could make more than people wanted.","mass production meant capacity often exceeded demand",["the internet appeared","demand far exceeded supply","advertising was banned"],"");
+Q(14,"The marketing concept philosophy emerged in the:","After WWII.","1950s",["1920s","1800s","2010s"],"CRM came in the 1990s.");
+Q(14,"Which is NOT one of the four consumer demands of the mobile/on-demand era?","Now, Can I?, For me, Simple.","Cheap",["Now","For me","Simple"],"");
+Q(14,"In the marketing concept, a service orientation means:","Everyone's job.","everyone in the organization shares the goal of customer satisfaction",["only salespeople serve customers","service is outsourced","profits come first"],"From the president to delivery staff.");
+Q(14,"A profit orientation means focusing on:","Survive and grow.","products that earn the most profit so the firm can survive and grow",["the cheapest products only","every product equally","government contracts"],"");
+Q(14,"Canadian Blood Services promoting blood donation shows that:","Not just for businesses.","non-profit organizations use marketing too",["only businesses use marketing","marketing is always about profit","promotion is illegal for charities"],"");
+Q(14,"The FIRST step of the marketing process in Figure 14.2 is to:","Before research.","find opportunities",["design a product","set a price","build a relationship"],"Then research, target market, product, testing, price, place, promotion, relationship.");
+Q(14,"The LAST step of the marketing process in Figure 14.2 is to:","After promotion.","build a relationship with customers",["select a distribution system","do product testing","find opportunities"],"");
+Q(14,"Asking people whether a product idea appeals to them before it's made is:","Testing the idea.","concept testing",["test marketing","data mining","positioning"],"Test marketing tests actual products with potential users.");
+Q(14,"Testing products among potential users is:","Trying the real product.","test marketing",["concept testing","environmental scanning","branding"],"");
+Q(14,"A word, letter or group of words that differentiates one seller's products from competitors' is a:","The name part.","brand name",["slogan","positioning statement","logo only"],"");
+Q(14,"Price, from a marketing viewpoint, is:","What's exchanged.","the money or other consideration exchanged for ownership or use of a product",["the cost of making the product","the profit margin only","the tax on a product"],"");
+Q(14,"The middle links that distribute goods from producers to customers are:","Once called middlemen.","intermediaries",["consumers","regulators","shareholders"],"");
+Q(14,"Promotion includes all the techniques sellers use to:","Tell and persuade.","inform people and motivate them to buy",["set prices","manufacture goods","transport goods"],"");
+Q(14,"The four sources of primary data are surveys, personal interviews, focus groups and:","How people shop.","observation",["newspapers","government reports","company records"],"");
+Q(14,"The most common ways to collect primary data are:","Asking questions.","surveys and personal interviews",["observation and focus groups","newspapers and journals","company records"],"");
+Q(14,"Watching shoppers in a supermarket to see how they choose products is:","Just watching.","observation research",["a survey","secondary research","concept testing"],"");
+Q(14,"A company's own past sales records and research reports are:","Already exist.","secondary data",["primary data","focus groups","observation"],"Secondary doesn't mean 'gathered second'.");
+Q(14,"Large amounts of data from many sources analyzed with sophisticated technology is:","Huge data.","big data",["secondary data only","a focus group","a survey"],"Data analytics turns it into useful information.");
+Q(14,"Turning big data into useful information by finding patterns and drawing conclusions is:","Making sense of data.","data analytics",["data entry","concept testing","test marketing"],"");
+Q(14,"Data mining ultimately depends on:","Who decides what it means?","people's judgment in selecting and interpreting information",["computers alone","random guessing","government rules"],"E.g., diapers and beer placed together.");
+Q(14,"According to your notes, the fastest-growing segment of the Canadian population is:","Social environment.","people over 65",["teenagers","young children","university students"],"Demand for health care, retirement communities, recreation.");
+Q(14,"Machines or objects with data-collecting technology that communicate with each other are the:","Smart devices.","Internet of Things (IoT)",["big data","a blog","social commerce"],"Smart homes, wearables, smart cities.");
+Q(14,"The B2B market is larger than the consumer market because:","Sold more than once.","items are often sold and resold several times before reaching the final consumer",["there are more businesses than people","consumers don't buy much","B2B is unregulated"],"");
+Q(14,"Business buyers are generally ________ than ultimate consumers.","How they decide.","more rational and less emotional",["more emotional","less trained","more impulsive"],"They use specifications and formal processes.");
+Q(14,"A student buys a laptop for school. A company buys the same laptop for an employee. The company's purchase is:","It depends on the end use.","a B2B purchase",["a consumer purchase","illegal","a retail return"],"End use decides, not the product.");
+Q(14,"Demographic segmentation is the most widely used, but the best strategy is to:","One variable or many?","use all the variables to build a consumer profile",["use only demographics","use only geography","skip segmentation"],"Aim for a target market that is sizable, reachable and profitable.");
+Q(14,"Lexus targeting people aged 25–45 with post-secondary education and above-average incomes is:","Age, education, income.","demographic segmentation",["psychographic segmentation","behavioural segmentation","geographic segmentation"],"");
+Q(14,"A risk of mass marketing is that it can make a company:","One size for all.","less responsive to the market",["too focused on niches","too personal","too expensive for anyone"],"");
+Q(14,"A custom-built Dell computer is an example of:","Made for one person.","one-to-one marketing",["mass marketing","niche marketing","greenwashing"],"");
+Q(14,"Relationship marketing aims to:","Keep customers over time.","keep individual customers by offering products that exactly meet their needs",["sell one product to everyone","raise prices quickly","cut advertising"],"It leads away from mass production toward custom products.");
+Q(14,"Changes in behaviour that result from previous experience and information are called:","You tried it, you didn't like it.","learning",["perception","attitude","culture"],"A psychological influence.");
+Q(14,"The group a person uses as a reference point in forming beliefs and behaviour is a:","Who you look up to.","reference group",["target market","focus group","segment"],"A sociocultural influence.");
+Q(14,"Type of purchase, surroundings and previous experience are ________ influences on buying.","The situation.","situational",["sociocultural","psychological","marketing mix"],"");
+Q(14,"To reduce cognitive dissonance after a big sale, a car dealer might offer:","Reassurance after buying.","product guarantees and free services",["higher prices","fewer warranties","no follow-up"],"");
+
+/* CH 15 */
+Q(15,"Customers calculate value as:","What you get vs what you pay.","benefits minus cost",["cost minus benefits","price times quantity","profit plus cost"],"Value = good quality at a fair price.");
+Q(15,"The basic good or service is the ________; everything customers evaluate is the total product offer.","The basic part.","core product",["augmented product","product mix","brand"],"The total product offer is also called the augmented product.");
+Q(15,"Creating real or perceived differences between products is:","Standing out.","product differentiation",["product line","price lining","market segmentation"],"Branding, pricing, advertising, packaging.");
+Q(15,"A bar code plus a preset number that helps stores control inventory is a:","Scanned at checkout.","Universal Product Code (UPC)",["RFID chip","brand name","prospectus"],"");
+Q(15,"An advantage of RFID chips over bar codes is that they:","Read many at once.","can be read at a distance and many at once",["are cheaper to print","can't be tracked","hold less information"],"");
+Q(15,"For BUYERS, a brand name:","Why buyers like brands.","assures quality, reduces search time and adds prestige",["always lowers prices","removes all choice","hides the seller"],"");
+Q(15,"For SELLERS, brand names:","Why sellers like brands.","help launch new products and allow higher prices",["lower all prices","stop repeat purchases","remove the need for promotion"],"");
+Q(15,"A 'brand' includes any means of identifying a product, while a 'brand name' is:","Just the words.","only the word or letters part",["the price","the package","the logo only"],"");
+Q(15,"The person responsible for one brand and all its marketing mix elements is a:","President of a one-product firm.","brand manager",["wholesaler","broker","shop steward"],"Called a product manager in B2B firms.");
+Q(15,"Coupons and price discounts can boost short-term sales but may:","Long-term effect.","erode customers' commitment to brand names",["always build loyalty","raise brand equity","stop all sales"],"");
+Q(15,"A supermarket advertising a product at or below cost to attract customers is pursuing which pricing objective?","Getting people in the door.","building traffic",["creating an image","furthering social objectives","achieving a target ROI"],"Those products are loss leaders.");
+Q(15,"Canada Goose pricing its jackets high for exclusivity and status is pursuing which pricing objective?","Status.","creating an image",["building traffic","achieving greater market share","furthering social objectives"],"");
+Q(15,"Reducing the amount of product without changing the price is:","Smaller package, same price.","shrinkflation",["skimming","price lining","comparison discounting"],"");
+Q(15,"Movie theatres charging less for children and seniors is:","Price by customer group.","demand-oriented pricing",["cost-based pricing","price leadership","captive pricing"],"");
+Q(15,"Competing on style, comfort, service and durability instead of price is:","Not about price.","non-price competition",["price leadership","penetration pricing","EDLP"],"Prices are easy to match, so firms compete in other ways.");
+Q(15,"Agents who represent several manufacturers in a specific territory are:","Several firms.","manufacturers' agents",["sales agents","brokers","wholesalers"],"Sales agents represent one producer over a larger territory.");
+Q(15,"Intermediaries with no continuous relationship with buyer or seller, often used for produce and real estate, are:","Deal and done.","brokers",["wholesalers","retailers","manufacturers' agents"],"");
+Q(15,"The most common channel for consumer goods like groceries and cosmetics is:","Three steps in between? Two.","manufacturer → wholesaler → retailer → consumer",["manufacturer → consumer","manufacturer → broker → consumer","farmer → consumer"],"");
+Q(15,"A channel with no intermediaries is a(n):","Straight to the customer.","direct channel",["indirect channel","supply chain","exclusive channel"],"");
+Q(15,"Your notes say intermediaries can be eliminated, but:","What can't disappear?","their activities (transporting, storing, selling) cannot",["prices will always fall","products become free","retailers disappear"],"Someone still has to do the work.");
+Q(15,"Best Buy and Indigo, which offer huge variety in one category, are:","They dominate a category.","category killers",["convenience stores","outlet stores","warehouse clubs"],"");
+Q(15,"Winners and Marshalls, which sell discounted or discontinued merchandise, are:","Discount on brand goods.","outlet stores",["category killers","department stores","supermarkets"],"");
+Q(15,"Costco, which sells in large facilities at discount prices and may require membership, is a:","Membership.","warehouse club",["supercentre","convenience store","department store"],"");
+Q(15,"Appliances, furniture and clothing makers usually use:","Some preferred stores.","selective distribution",["intensive distribution","exclusive distribution","no distribution"],"");
+Q(15,"Online buying and selling that uses social media and user contributions is:","Social + shopping.","social commerce",["telemarketing","multilevel marketing","direct selling"],"");
+Q(15,"Traditional stores that add online outlets are:","Bricks plus clicks.","brick-and-click stores",["pop-up stores","category killers","warehouse clubs"],"");
+Q(15,"Temporary stores that open for a short time in small spaces are:","Here today, gone tomorrow.","pop-up stores",["outlet stores","supercentres","kiosks only"],"");
+Q(15,"In multilevel marketing, salespeople:","Recruit others.","are independent contractors who earn from their own sales and from people they recruit",["are salaried employees","never sell anything","work only in stores"],"Main attraction: low cost of entry.");
+Q(15,"The supply chain is longer than the channel of distribution because it includes:","Starts earlier.","suppliers of raw materials",["consumers twice","advertising agencies","banks"],"");
+Q(15,"In the promotion mix, the product sits in the middle because:","Can a product promote itself?","the product itself can be a promotional tool, like free samples",["it is the least important","it is always free","it replaces advertising"],"");
+Q(15,"Advertising differs from propaganda because advertising:","Who's behind it?","has an identified sponsor",["is free","is never paid","uses only radio"],"");
+Q(15,"Which medium is low cost and good for local marketing, but depends on hearing only?","Ears only.","radio",["television","magazines","outdoor"],"");
+Q(15,"Which medium uses sight, sound and motion but has a high cost?","Most expensive.","television",["radio","newspapers","directories"],"");
+Q(15,"Which medium is best for targeting specific markets but may be rejected as junk mail?","In your mailbox.","direct mail",["outdoor","television","radio"],"");
+Q(15,"Global advertising is moving from globalism to:","One ad for all, or tailored?","regionalism (ads tailored to each country or group)",["one ad for the whole world","no advertising","only radio ads"],"");
+Q(15,"A salesperson asking 'Would you like me to put that on hold?' is using a:","Testing if they'll buy.","trial close",["follow-up","approach","presentation"],"Part of closing the sale.");
+Q(15,"The greatest advantage of publicity is its:","People trust news more.","believability",["low reach","full control","guaranteed repetition"],"");
+Q(15,"A disadvantage of publicity compared with advertising is that a story:","Can you run it again?","is unlikely to be repeated once it runs",["costs more","can be repeated any time","is fully controlled by the firm"],"");
+Q(15,"The most important INTERNAL sales promotion efforts target:","Inside the company.","salespeople and customer-contact staff",["shareholders","suppliers","competitors"],"");
+Q(15,"Trade shows, sales training and catalogues are examples of:","Business-to-business.","B2B sales promotion",["consumer sales promotion","publicity","direct selling"],"");
+Q(15,"A disadvantage of sweepstakes is that:","After the excitement.","sales drop after the sweepstakes ends",["they cost nothing","consumers never enter","they build loyalty forever"],"");
+Q(15,"A disadvantage of free samples is:","Giving things away.","the high cost to the company",["high risk to consumers","they discourage trying the product","they reduce visibility"],"");
+Q(15,"Any activity that directly links manufacturers or intermediaries with the ultimate consumer, like catalogues or direct mail, is:","Direct link.","direct marketing",["public relations","personal selling","publicity"],"");
+Q(15,"Any strategy that encourages people to pass a marketing message on to others is:","Spreads like a virus.","viral marketing",["direct mail","telemarketing","price leadership"],"");
+Q(15,"To reach large groups of people with similar traits, the best promotional tool is:","Mass reach.","advertising",["personal selling","word of mouth only","trade shows"],"Personal selling is best for large firms (B2B).");
+Q(15,"To get people to buy now rather than later, the best tool is:","Urgency.","sales promotion",["publicity","advertising","public relations"],"Sampling, coupons, discounts, premiums.");
+Q(15,"Distributing multimedia digital files online for download or streaming is:","Audio shows.","podcasting",["blogging","telemarketing","direct mail"],"");
+
+/* CH 16 */
+Q(16,"Canada's Accounting Standards Board adopted ________ for public companies' financial statements.","International rules.","IFRS",["GST rules","CPP rules","SEDAR rules"],"So statements are consistent and comparable worldwide.");
+Q(16,"Public companies' financial statements can be found on the company website and through:","Canada's filing system.","SEDAR",["the CRA website","CDIC","the Labour Relations Board"],"From your prof's slides.");
+Q(16,"Public companies must file annual audited statements within ________ of year end.","Prof's slides.","90 days",["10 days","1 year","5 years"],"Quarterly statements within 45 days.");
+Q(16,"The record book where accounting data are first entered is the:","First entry.","journal",["ledger","trial balance","balance sheet"],"");
+Q(16,"A book where journal information is grouped into accounts so all info on one account is in one place is the:","Grouped by account.","ledger",["journal","trial balance","annual report"],"");
+Q(16,"A summary of all ledger data to check that the figures are correct and balanced is the:","Checking it balances.","trial balance",["journal","income statement","budget"],"");
+Q(16,"Equipment, buildings, land, furniture and vehicles are:","You can touch them.","tangible assets",["intangible assets","liabilities","revenue"],"");
+Q(16,"Cash, accounts receivable and inventory are:","Turn into cash within a year.","current assets",["fixed assets","intangible assets","long-term liabilities"],"");
+Q(16,"Land, buildings and equipment are:","Long-term and permanent.","fixed (capital) assets",["current assets","intangible assets","current liabilities"],"");
+Q(16,"Debts due within one year or less are:","Due soon.","current liabilities",["long-term liabilities","current assets","owners' equity"],"");
+Q(16,"A mortgage that will be repaid over 20 years is a:","Long-term debt.","long-term liability",["current liability","current asset","revenue"],"");
+Q(16,"In a sole proprietorship, owners' equity is called:","One owner.","owner's (proprietor's) equity",["shareholders' equity","partners' equity","retained earnings"],"Partnership = partners' equity; corporation = shareholders' equity.");
+Q(16,"In a corporation, shareholders' equity is shown in two accounts:","Investment and kept profits.","common stock and retained earnings",["cash and inventory","revenue and expenses","bonds and loans"],"");
+Q(16,"{C} earns rent from a building it owns. On the income statement, this is:","Not from sales, but still income.","revenue",["cost of goods sold","a liability","owners' equity"],"Revenue isn't only sales.");
+Q(16,"Rent, salaries, utilities and insurance are:","Costs of running the business.","operating expenses",["cost of goods sold","assets","revenue"],"");
+Q(16,"Depreciation appears on the income statement as:","It lowers profit.","an expense",["revenue","a liability","owners' equity"],"It also lowers the asset's book value.");
+Q(16,"Your prof's slides say the cash flow statement is different from a:","Not a plan.","budget",["balance sheet","ledger","journal"],"A budget is a forward-looking plan.");
+Q(16,"A common mistake among start-ups is focusing on:","What gets ignored?","the product instead of running the business",["accounting too much","cash flow too much","customers too much"],"From your prof's slides.");
+Q(16,"Audits are required for all:","Who must be audited?","public corporations whose shares trade on a stock exchange",["sole proprietorships","non-profits with no money","part-time workers"],"");
+Q(16,"An accountant trained in tax law who prepares returns and develops tax strategies is a:","Taxes.","tax accountant",["auditor","bookkeeper","managerial accountant"],"");
+Q(16,"Per your prof's slides, not-for-profits use the ________ method of accounting, while for-profit firms use the accrual method.","Money in, money out.","cash",["accrual","LIFO","FIFO"],"");
+Q(16,"Instead of shareholders' equity, non-profits report:","No owners.","net assets",["retained earnings","common stock","dividends"],"Split into restricted and unrestricted.");
+Q(16,"Money donated for a specific purpose that must be tracked separately is:","Donor said where it goes.","donor-restricted funds",["retained earnings","dividends","capital stock"],"");
+Q(16,"A yearly statement of the financial condition, progress and expectations of an organization is the:","Once a year.","annual report",["trial balance","journal","cash budget"],"Required by law for public corporations.");
+Q(16,"An accountant who works for only one organization is a:","One employer.","private accountant",["public accountant","external auditor","tax consultant"],"");
+Q(16,"Which ratio category measures a firm's ability to pay its short-term debts?","Short-term cash.","liquidity ratios",["leverage ratios","profitability ratios","activity ratios"],"Current ratio and acid-test ratio.");
+Q(16,"Which ratio category measures how much a firm relies on borrowed funds?","Debt.","leverage (debt) ratios",["liquidity ratios","activity ratios","profitability ratios"],"Debt-to-owners'-equity.");
+Q(16,"Which ratio category measures how well managers use resources to earn profits?","Profits.","profitability ratios",["liquidity ratios","leverage ratios","activity ratios"],"EPS, ROS, ROE.");
+Q(16,"The inventory turnover ratio measures:","How fast stock sells.","how quickly inventory moves through the firm and becomes sales",["how much debt the firm has","profit per share","cash on hand"],"Prof's target: about 4–6 times a year.");
+Q(16,"Why is idle inventory a problem?","Sitting in a warehouse.","it earns nothing and costs money to store",["it always increases in value","it is a liability","it pays dividends"],"");
+Q(16,"By your prof's slides, a D/E ratio below 1 is considered:","Little debt.","conservative",["highly leveraged","illegal","normal for every industry"],"");
+Q(16,"A balance sheet dated the day right after {C} pays its monthly taxes would show taxes payable that are:","Just paid.","close to zero",["a full month's worth","double the usual","listed as an asset"],"A liability is what you owe and haven't paid yet on that date.");
+Q(16,"{C} pays staff on the 1st and 15th. On a balance sheet dated the 14th, wages payable would be about:","Earned but not paid yet.","almost two weeks of wages",["zero","a full year of wages","one day of wages"],"");
+Q(16,"A company with negative owners' equity:","Liabilities bigger than assets.","owes more than it owns",["has no debt","is very profitable","has too much cash"],"Usually from accumulated losses.");
+
+/* CH 17 */
+Q(17,"In medium and large firms, the person who runs accounting and finance is usually the:","Chief financial officer.","CFO",["CMO","COO","comptroller"],"Comptroller = chief accounting officer.");
+Q(17,"In the doctor analogy, the financial manager is like the doctor because they:","Interpret the results.","interpret the statements and recommend strategies",["take the blood samples","prepare the statements","record transactions"],"The accountant is the lab technician.");
+Q(17,"Which is NOT one of the financial manager's tasks in Figure 17.1?","Finance tasks around cash.","designing advertisements",["budgeting","managing taxes","collecting funds"],"Planning, budgeting, obtaining, controlling, collecting, auditing, taxes, advising.");
+Q(17,"An internal auditor in the finance department checks that:","Following the rules.","transactions are recorded properly and follow IFRS",["employees are on time","products are priced correctly","ads are honest"],"");
+Q(17,"A budget is:","A plan for money.","management's expectations for revenues and how resources will be allocated",["a list of past transactions","a tax return","a stock certificate"],"The primary guide for financial operations.");
+Q(17,"According to your notes, how much of a business's assets can be tied up in accounts receivable?","Up to a quarter.","up to 25%",["up to 5%","up to 75%","100%"],"");
+Q(17,"Accepting Visa and MasterCard lowers a firm's credit risk, but the firm must pay:","A fee per transaction.","an interchange fee",["a dividend","a sinking fund","a margin call"],"");
+Q(17,"In the 4 Cs of credit, a firm's size, history, years in business and references describe its:","Who they are.","character",["capacity","capital","conditions"],"");
+Q(17,"In the 4 Cs of credit, whether a firm has the financial resources to repay creditors is its:","The money behind it.","capital",["character","conditions","capacity"],"Analysts review it most closely.");
+Q(17,"Major investments in long-term assets like land, buildings, equipment or patents are:","Big long-term purchases.","capital expenditures",["operating expenses","trade credit","dividends"],"");
+Q(17,"Long-term financing is usually needed for:","More than a year.","2 to 10 years",["less than 30 days","exactly 1 year","forever"],"Short-term = 1 year or less.");
+Q(17,"Most of a financial manager's job is:","What takes most time?","NOT obtaining long-term funds",["issuing stock every month","selling bonds daily","raising venture capital"],"Short-term needs take most of the time, especially for small firms.");
+Q(17,"A written contract promising to pay a supplier a specific amount at a set time is a:","An IOU to a supplier.","promissory note",["bond","line of credit","prospectus"],"It's negotiable: the supplier can sell it to a bank.");
+Q(17,"If you borrow from family or friends, you should:","Treat it like a bank loan.","agree on terms, put it in writing and arrange repayment",["skip any paperwork","never repay it","only agree verbally"],"");
+Q(17,"Banks prefer to lend short-term funds to:","Lower risk.","larger, established businesses",["brand-new start-ups only","firms with no records","individuals only"],"");
+Q(17,"Using accounts receivable as collateral for a loan is:","A/R as security.","pledging",["factoring","a sinking fund","leverage"],"Lenders usually advance about 75% of their value.");
+Q(17,"Commercial finance companies charge ________ interest than banks because they take more risk.","More risk.","higher",["lower","no","the same"],"");
+Q(17,"Factoring is cheaper when the selling firm agrees to:","Shares the risk.","cover slow-paying or non-paying accounts",["skip all payments","factor every invoice twice","use only cash"],"");
+Q(17,"Credit cards are an expensive way to borrow because of:","Why expensive?","high interest rates and late-payment penalties",["no interest at all","government subsidies","low fees"],"");
+Q(17,"Long-term loans from lending institutions are usually due within:","Typical term.","3 to 7 years",["30 days","100 years","1 week"],"Can stretch to 15 or 20 years.");
+Q(17,"Bonds are usually issued in units of:","Face value.","$1,000",["$10","$100,000","$1"],"");
+Q(17,"Bond interest is usually paid:","How often?","in two instalments a year",["once every ten years","daily","only at maturity"],"");
+Q(17,"High-risk, high-interest bonds are called:","Low ratings.","junk bonds",["green bonds","debentures","sinking funds"],"");
+Q(17,"Bond ratings are given by firms such as:","Rating agencies.","Morningstar DBRS, Standard & Poor's and Moody's",["CDIC and OSFI","the TSX and MX","the CRA"],"");
+Q(17,"A bond that investors can exchange for common shares is:","Convert it.","convertible",["callable","debenture","junk"],"");
+Q(17,"A bond backed by collateral like land or equipment is a:","Secured.","mortgage bond",["debenture bond","junk bond","green bond"],"");
+Q(17,"The number of shares a company offers is decided by:","Top of the company.","the board of directors",["the CRA","the shareholders' union","the stock exchange"],"");
+Q(17,"Par value is:","Not market value.","a dollar amount assigned to each share in the charter",["the market price of a share","the dividend paid","the bond's coupon rate"],"");
+Q(17,"Common shareholders' right to buy new shares before anyone else is the:","Keep your percentage.","pre-emptive right",["cumulative right","call feature","sinking fund"],"");
+Q(17,"If a company issues only one type of stock, it must be:","Basic ownership.","common stock",["preferred stock","convertible stock","bonds"],"");
+Q(17,"Preferred stock is like a bond, but unlike bond interest, preferred dividends:","Required or not?","are not legally required",["must always be paid","are tax deductible","have a maturity date"],"");
+Q(17,"A disadvantage of issuing stock is that:","After-tax.","dividends are paid from after-tax income and aren't deductible",["it must be repaid","it creates debt","it has a maturity date"],"New owners also get votes.");
+Q(17,"The rate of return a company must earn to satisfy its lenders and equity holders is its:","What capital costs.","cost of capital",["coupon rate","current ratio","par value"],"");
+Q(17,"Financial activities that consider environmental, social and governance factors are:","ESG.","sustainable finance",["factoring","leverage","short selling"],"");
+Q(17,"Paying bills as late as possible (unless there's a discount) and collecting as fast as possible uses the idea of:","Money now is worth more.","the time value of money",["leverage","the risk/return tradeoff","diversification"],"");
+
+/* CH 18 */
+Q(18,"Which is NOT one of the Bank of Canada's five areas of responsibility?","Monetary policy, bank notes, financial system, funds management, retail debt.","setting income tax rates",["monetary policy","bank notes","funds management"],"");
+Q(18,"A barter exchange makes bartering easier because it:","Matchmaking.","finds people to trade with and gives trade credits",["prints money","charges interest","insures deposits"],"");
+Q(18,"Different-sized coins and bills for different values reflect which standard of money?","Can be split up.","divisibility",["portability","stability","uniqueness"],"");
+Q(18,"Money that is easy to take to market meets which standard?","Easy to carry.","portability",["durability","stability","divisibility"],"");
+Q(18,"Canada's polymer bank notes last about 2.5 times longer than paper, showing:","Long-lasting.","durability",["portability","uniqueness","divisibility"],"");
+Q(18,"PayPal, Google Wallet and Apple Pay are examples of:","Electronic.","electronic money (e-money)",["cryptocurrency","CBDCs","bartering"],"");
+Q(18,"A drawback of cryptocurrency is that it:","Not everywhere yet.","is not yet generally accepted and has had large thefts",["can't cross borders","has no security","must be printed"],"");
+Q(18,"Who has the legal mandate for the overall stability of Canada's financial system?","A federal minister.","the Minister of Finance",["the CDIC","the TSX","each bank's CEO"],"But regulation is shared.");
+Q(18,"Banks are regulated ________, while credit unions are regulated ________.","Federal vs provincial.","federally; provincially",["provincially; federally","municipally; federally","by the TSX; by the CDIC"],"");
+Q(18,"OSFI's mandate is to:","Public confidence.","contribute to public confidence in the Canadian financial system",["insure deposits","print money","set tax rates"],"It supervises 400+ federally regulated institutions.");
+Q(18,"The FCAC focuses on:","Consumers.","financial consumer protection and financial literacy",["printing bank notes","running the TSX","insuring stocks"],"");
+Q(18,"The CDIC is:","Created 1967.","a federal Crown corporation providing deposit insurance",["a private bank","a stock exchange","a credit union"],"");
+Q(18,"About half of a bank's revenue comes from the spread, which is:","Loans vs deposits.","the difference between interest earned on loans and interest paid to depositors",["fees from ATMs only","stock trading only","government grants"],"Net interest income is about 52%.");
+Q(18,"A chequing account, where money is available whenever you want, is a:","On demand.","demand deposit",["time deposit","GIC","certificate of deposit"],"");
+Q(18,"A savings account, where the bank can require notice before withdrawal, is a:","May need notice.","time deposit",["demand deposit","debit card","line of credit"],"");
+Q(18,"A GIC (certificate of deposit) pays interest on the maturity date, and:","Locked in.","you can't withdraw until then; longer terms pay higher rates",["you can withdraw any time","it pays no interest","it is a stock"],"");
+Q(18,"Canada's largest bank by assets is:","Number one.","RBC",["TD","CIBC","BMO"],"Then TD, Scotiabank, BMO, CIBC.");
+Q(18,"A non-profit, member-owned financial co-operative is a:","Owned by members.","credit union",["chartered bank","brokerage","pension fund"],"Called caisses populaires in Quebec.");
+Q(18,"Compared with banks, credit unions usually offer:","Better rates, fewer branches.","better deposit interest and lower loan rates, but fewer branches",["higher loan rates","more branches worldwide","no savings accounts"],"");
+Q(18,"Financial organizations that accept NO deposits but offer many banking services are:","Not banks.","non-banks",["credit unions","chartered banks","caisses populaires"],"Insurance companies, pension funds, brokerages, finance companies.");
+Q(18,"Money set aside by employers, non-profits or unions to fund members' retirement is a:","Retirement.","pension fund",["mutual fund","hedge fund","sinking fund"],"");
+Q(18,"Sending transaction information from one computer to another instead of using paper cheques is:","Electronic.","electronic funds transfer (EFT)",["bartering","factoring","short selling"],"");
+Q(18,"A card that combines credit, debit, ID and other functions using a microprocessor is a:","Has a chip.","smart card",["debit card","payroll card","gift card"],"");
+Q(18,"A preauthorized electronic payment on a set date, like a monthly phone bill, is a:","Auto-pay.","direct payment",["direct deposit","cheque","wire transfer"],"Direct deposit puts money INTO your account.");
+Q(18,"Online-only banks can pay more interest because they:","Lower costs.","have no branch overhead",["are not regulated","don't make loans","are government owned"],"");
+Q(18,"Using technology to deliver financial services, like payment apps or investing apps, is:","Finance + tech.","fintech",["bartering","factoring","underwriting"],"");
+Q(18,"Pension funds, mutual funds and insurance companies investing large amounts are:","Big organizations.","institutional investors",["day traders","stockbrokers","credit unions"],"");
+Q(18,"Trading stocks not listed on major exchanges through a broker network is the:","Off the exchange.","over-the-counter (OTC) market",["primary market","TSX","Montreal Exchange"],"");
+Q(18,"An advantage of an online broker over a full-service broker is:","Do it yourself.","lower fees",["more personal advice","estate planning","guaranteed returns"],"");
+Q(18,"The chance that an investment will be worth less in the future is:","Risk.","investment risk",["yield","liquidity","duration"],"");
+Q(18,"How long your money is committed to an investment is its:","Length.","duration",["yield","liquidity","risk"],"");
+Q(18,"Stocks of firms in emerging fields like tech, whose earnings should grow quickly, are:","Fast growing.","growth stocks",["blue-chip stocks","income stocks","penny stocks"],"");
+Q(18,"Stocks such as public utilities that pay a high dividend yield are:","Steady income.","income stocks",["growth stocks","penny stocks","junk stocks"],"");
+Q(18,"Companies split their stock mainly because:","Lower price per share.","a lower share price may increase demand",["it doubles the company's value","it pays a dividend","it's required by law"],"A split doesn't change total value.");
+Q(18,"The S&P/TSX Composite Index tracks about:","How many firms?","250 of Canada's largest public companies",["10 banks","all 1,600 credit unions","only U.S. firms"],"Energy is almost 20% of it.");
+Q(18,"A bond sells at a premium when it sells:","Above face value.","above its face value",["below face value","at exactly face value","for free"],"At a discount = below face value.");
+Q(18,"Which statement about mutual funds is TRUE?","Check the trap.","they are not covered by CDIC",["they trade on an exchange all day","they are federally regulated by OSFI","they guarantee returns"],"They are regulated by provincial securities commissions.");
+Q(18,"The yearly percentage cost of running a mutual fund is its:","Annual fee.","management expense ratio (MER)",["yield","P/E ratio","coupon rate"],"Charged even if the fund loses money.");
+Q(18,"A mutual fund that charges a commission to buy or sell is a:","Has a sales charge.","load fund",["no-load fund","index fund","closed-end fund"],"");
+Q(18,"ETFs were first launched in:","Proudly Canadian.","Canada",["Japan","Germany","Australia"],"");
+Q(18,"Investing in companies or funds with positive social and environmental impact is:","ESG investing.","responsible investing",["short selling","day trading","margin buying"],"");
+Q(18,"According to Figure 18.3, which investment usually has the LOWEST risk?","Safest of these.","bonds",["common stock","mutual funds","ETFs"],"Bonds: low risk, secure income, little growth.");
+Q(18,"Under the Payment Clearing and Settlement Act, the Bank of Canada oversees:","Market plumbing.","financial market infrastructures (FMIs)",["individual credit cards","stock prices","union contracts"],"Payment systems, CCPs, securities settlement systems.");
+Q(18,"Firms usually prefer to raise money first through:","Cheapest options first.","retained earnings or borrowing",["issuing new stock","selling bonds to the public","an IPO"],"If those aren't available, they issue stock or bonds.");
+
+/* more number generators */
+M.push(
+[16,"it",()=>{const t=pick([3,4,5,6,8]),inv=ri(4,20)*5000,cogs=inv*t;return{q:`{C} had cost of goods sold of ${$(cogs)} and average inventory of ${$(inv)}. What is its inventory turnover?`,p:"Inventory turnover = cost of goods sold ÷ average inventory.",r:t+" times",w:[(t*2)+" times",(t+3)+" times",Math.max(1,t-2)+" times"],e:`${$(cogs)} ÷ ${$(inv)} = ${t} times a year. Prof's target: about 4–6.`}}],
+[17,"tc",()=>{const inv=ri(4,40)*500;return{q:`{C} receives a ${$(inv)} invoice with terms '2/10, net 30' and pays on day 7. How much does it pay?`,p:"2/10 means 2% off if you pay within 10 days.",r:$c(inv*0.98),w:[$c(inv),$c(inv*0.9),$c(inv*0.8)],e:`Paid within 10 days, so 2% off: ${$(inv)} × 0.98 = ${$c(inv*0.98)}.`}}],
+[17,"pd",()=>{const par=pick([25,50,100]),r=pick([3,4,5,6,8]);return{q:`{N} owns preferred stock with a par value of ${$c(par)} and a ${r}% dividend rate. What is the annual dividend per share?`,p:"Preferred dividend = par value × dividend rate.",r:$c(par*r/100),w:[$c(par*r/10),$c(par),$c(r)],e:`${$c(par)} × ${r}% = ${$c(par*r/100)} per share.`}}],
+[12,"com",()=>{const s=ri(10,60)*1000,r=pick([3,4,5,6,8,10]);return{q:`{N} earns a ${r}% commission. Last month {N} sold ${$(s)} worth of products. How much commission did {N} earn?`,p:"Commission = sales × commission rate.",r:$c(s*r/100),w:[$c(s*r/10),$c(s*r/1000),$c(s-s*r/100)],e:`${$(s)} × ${r}% = ${$c(s*r/100)}.`}}],
+[18,"mer",()=>{const a=ri(2,20)*1000,m=pick([0.5,1,1.5,2,2.5]);return{q:`{N} has ${$(a)} in a mutual fund with a ${m}% MER. About how much does the fund charge per year?`,p:"Yearly cost = amount invested × MER.",r:$c(a*m/100),w:[$c(a*m/10),$c(a*m),$c(m*100)],e:`${$(a)} × ${m}% = ${$c(a*m/100)} a year, charged even if the fund loses money.`}}]
+);
+
+/* more glossary terms */
+G[11].push(["Participative management","giving employees a say in how they do their jobs and how the company is run"],["Job simplification","breaking a job into simple steps and assigning people to each step"],["Skill variety","the extent to which a job uses many different skills"],["Task significance","the degree to which a job affects other people's lives"],["Job satisfaction","the sense of accomplishment from performing a job well"],["Employee morale","the mental attitude employees have toward their workplace"]);
+G[12].push(["Onboarding","a series of events that helps new hires succeed and see how their job fits the business"],["Networking","building contacts with key managers inside and outside the organization"],["360-degree review","performance feedback from bosses, peers and subordinates"],["Skills inventory","a database of employees' education, skills, experience and goals"],["Cafeteria-style benefits","employees choose benefits up to a set dollar limit"],["Statutory benefits","benefits required by law as compulsory deductions, like CPP, EI and WCB"],["Soft benefits","perks that help workers balance work and family life"],["Journeyman","a worker who has completed an apprenticeship"]);
+G[13].push(["Industrial union","a union of unskilled and semi-skilled workers in mass-production industries"],["Collective agreement","the negotiated labour contract that sets terms for a specific period"],["Primary boycott","urging members and the public not to buy a firm's products"],["Secondary boycott","pressuring other businesses to stop dealing with a firm in a dispute"],["Work-to-rule","workers follow every rule exactly to slow work down"],["Back-to-work legislation","a law ordering an end to a labour dispute in an essential service"],["Wildcat strike","an unauthorized strike without union approval"],["Union coverage rate","the share of workers covered by a collective agreement, members or not"]);
+G[14].push(["Concept testing","asking people whether a product idea appeals to them"],["Test marketing","testing products among potential users"],["Big data","large amounts of data from many sources analyzed with advanced technology"],["Data analytics","turning big data into useful information by finding patterns"],["Internet of Things","objects with data-collecting technology that communicate with each other"],["Relationship marketing","keeping individual customers by offering products that exactly meet their needs"],["Reference group","a group a person uses as a reference point for beliefs and behaviour"],["Mass marketing","one set of products and promotions for large groups, with little segmentation"]);
+G[15].push(["Product differentiation","creating real or perceived differences between products"],["Brand manager","manages all marketing mix elements for one brand"],["Shrinkflation","less product for the same price"],["Target costing","price customers will pay minus desired profit equals target cost"],["Non-price competition","competing on attributes like service, style and convenience instead of price"],["Supply chain","the full sequence of firms from raw materials to consumers"],["Selective distribution","using only a preferred group of retailers in an area"],["Viral marketing","encouraging people to pass a marketing message on to others"],["Direct marketing","activities that link producers or intermediaries directly with consumers"],["Social commerce","online buying and selling using social media and user contributions"]);
+G[16].push(["Journal","the record book where accounting data are first entered"],["Ledger","a book where data are grouped by account"],["Trial balance","a check that ledger figures are correct and balanced"],["Intangible assets","long-term assets with no physical form, like patents"],["Current liabilities","debts due within one year"],["Annual report","a yearly statement of an organization's financial condition and progress"],["Public accountant","an accountant who serves many clients for a fee"],["Private accountant","an accountant who works for one organization"]);
+G[17].push(["Promissory note","a written promise to pay a set amount at a set time"],["Pledging","using accounts receivable as collateral for a loan"],["Term-loan agreement","a loan repaid with interest in set instalments"],["Debenture bond","an unsecured bond"],["Callable bond","a bond the issuer can pay off before maturity"],["Cumulative preferred stock","preferred stock whose missed dividends must be paid before common dividends"],["Initial public offering","the first sale of a company's shares to the public"],["Cost of capital","the return a firm must earn to satisfy lenders and shareholders"]);
+G[18].push(["Credit union","a non-profit, member-owned financial co-operative"],["Non-banks","financial organizations that offer bank services but accept no deposits"],["Demand deposit","a chequing account"],["Time deposit","a savings account where notice may be needed to withdraw"],["Fintech","using technology to deliver financial services"],["Institutional investors","large organizations like pension funds that invest big sums"],["Management expense ratio","the yearly percentage cost of running a mutual fund"],["Robo-advisor","an automated tool that manages investments with algorithms"],["Yield","the expected rate of return on an investment"],["Liquidity","how quickly an investment can be turned back into cash"]);
+
+const OV={
+h3:{w:["open communication and team feedback","a hierarchy of needs for each worker","participative management and shared goals"]},
+h4:{w:["creative design studios with flexible tasks","research labs where every project is new","senior executive teams making big decisions"]},
+h6:{w:["got brighter lights and better equipment","were paid double for every extra unit","were supervised more strictly than before"]},
+h11:{w:["improving the break room and parking lot","clarifying company rules and work policies","raising base pay for everyone in the plant"]},
+h13:{w:["most workers avoid responsibility whenever possible","fear and money are the main motivators of workers","workers must be watched closely to get results"]},
+h15:{w:["lets top managers set all goals without discussion","removes the need for any feedback or review","replaces pay raises with recognition programs"]},
+h16:{w:["set standards no nurse can realistically reach","simplify every job so it takes less effort","rotate the nurses to brand-new jobs every day"]},
+h17:{w:["Can I accomplish this task if I really try?","Is my boss too strict about the rules here?","Do I have enough training to do this job?"]},
+h18:{w:["earn the most money while doing the least work possible","meet the goals that management sets for each department","satisfy their lowest unmet need before moving higher"]},
+h22:{w:["do the minimum and quietly look for other jobs","have high absenteeism but strong productivity","spread negativity while still hitting every target"]},
+h23:{w:["higher productivity and fewer customer complaints","fewer grievances and lower turnover overall","stronger loyalty and more time at the company"]},
+h24:{w:["ignore money and focus only on relationships","only move up one level at a time, never down","skip social needs and go straight to growth"]},
+h25:{w:["a pay raise at the next performance review","a cash bonus added to the next paycheque","a larger share of the profit-sharing cheque"]},
+h27:{w:["a written reprimand for a missed deadline","a one-day suspension for being late","cutting someone's hours after a mistake"]},
+h30:{w:["establish a strategic plan for future hiring","assess future demand for each type of job","recruit new workers to fill current openings"]},
+h32:{w:["a list of open jobs posted on the company website","a summary of one job's duties and working conditions","a payroll record showing each employee's wages"]},
+h37:{w:["it is always slower and more expensive than outside hiring","the person usually needs a long orientation first","you know nothing about the candidate's work record"]},
+h38:{w:["holding the initial interview","giving aptitude and skills tests","running background investigations"]},
+h46:{w:["greater authority over their own work","more responsibility for results","coaching and support from managers"]},
+h47:{w:["evaluate performance against the standards","take corrective action where it's needed","communicate the standards to each employee"]},
+h48:{w:["discuss the results with employees","evaluate each employee's performance","take corrective action where needed"]},
+h57:{w:["union members, managers, part-timers and students","full-time employees, managers and recent graduates","senior staff, executives, contractors and interns"]},
+h63:{w:["they don't need training once they're promoted","they only need technical skills, not people skills","they learn best through vestibule training on machines"]},
+h64:{w:["ensure high profits for the companies members work for","give members more political power in elections","protect the rights of corporations to manage freely"]},
+h65:{w:["lower corporate taxes and fewer business regulations","stock option plans for senior executives","free trade agreements with other countries"]},
+h66:{w:["federal law only, through the Labour Code","provincial law only, through labour boards","municipal bylaws in each city"]},
+h70:{w:["can only hire people who are already union members","can hire anyone, and joining the union is optional","can hire anyone who pays dues but doesn't have to join"]},
+h73:{w:["Binding arbitration","Mediation","Union certification"]},
+h83:{w:["requiring the two sides to try mediation","siding publicly with the union's demands","ordering a lockout of all striking workers"]},
+h89:{w:["246 times the pay of the average worker","whatever amount the board agrees to pay","5 times the pay of the average manager"]},
+h90:{w:["keep the stock price from rising or falling","give away shares the company doesn't need","make the CEO feel welcome in the first year"]},
+h91:{w:["keep working so they don't risk losing the job","ask for more training and keep using the machine","quit immediately without telling anyone"]},
+h94:{w:["lower employee morale","legal problems","higher employee turnover"]},
+h95:{w:["working three part-time jobs at once","union negotiation and bargaining","child labour reform in factories"]},
+h97:{w:["are union members, not counting anyone else","are currently on strike or locked out","work in closed shops or union shops"]},
+h98:{w:["a formal grievance process for complaints","labour peace for the length of the contract","lower employee turnover and steadier staffing"]},
+h99:{w:["unions becoming illegal again in most provinces","falling wages across every industry in Canada","the closing of most Labour Relations Boards"]},
+h100:{w:["maximize short-term sales at any cost","advertise products as widely as possible","lower production costs for the seller"]},
+h104:{r:"customer relationship management",w:["mass marketing","environmental scanning","target marketing"]},
+h106:{w:["collect primary data from customers","analyze the data that was gathered","implement the best solution found"]},
+h111:{w:["more customers who each buy small amounts","mostly emotional, impulse purchases","no formal buying process or training"]},
+h115:{w:["make about 80% of all customer complaints","shop only online and never in stores","buy once and never return to the firm"]},
+h116:{w:["based on customers' feelings and values","found only by running focus groups","kept secret by government agencies"]},
+h123:{w:["watching technological changes","tracking competitors' moves","following changes in laws"]},
+h124:{w:["it lets firms raise prices whenever they want without losing anyone","it removes the need for any marketing or advertising at all","customers completely stop comparing prices once they're loyal"]},
+h125:{r:"total product offer",w:["product line","product mix","core product"]},
+h134:{r:"everyday low pricing",w:["high-low pricing","skimming pricing","price lining"]},
+h136:{w:["always loses money on every unit sold","is too complex for most firms to calculate","only works for services, not goods"]},
+h137:{r:"target costing",w:["cost-based pricing","price leadership","price lining"]},
+h145:{r:"integrated marketing communication",w:["the promotion mix","public relations","direct marketing"]},
+h148:{w:["it costs much more than an ad campaign","it is less believable than paid advertising","it can never reach a large audience"]},
+h161:{w:["Assets = Revenue − Expenses","Liabilities = Assets + Owners' equity","Owners' equity = Revenue + Assets"]},
+h168:{w:["accounts receivable, a current asset","notes payable, a long-term asset","retained earnings, owners' equity"]},
+h171:{r:"gross profit",w:["net income","operating income","retained earnings"]},
+h172:{r:"the bottom line",w:["the gross margin","the top line","the cash flow"]},
+h178:{w:["they are required by the CRA for tax returns","they replace the need for financial statements","they show exactly what future profits will be"]},
+h179:{r:"highly leveraged",w:["very conservative","very liquid","nearly debt-free"]},
+h183:{w:["records and classifies all of the firm's transactions","sets product prices and plans promotions","hires, trains and pays the firm's employees"]},
+h184:{w:["record and audit every transaction","set prices and promote products","hire and train finance staff"]},
+h186:{w:["developing the cash and capital budgets","establishing financial controls","issuing new stock to investors"]},
+h190:{r:"operating budget",w:["capital budget","cash budget","sales forecast"]},
+h196:{w:["pay 2% interest every 10 days until 30 days pass","pay within 2 days or face a 30% late penalty","pay 10% now and the rest of the bill within 30 days"]},
+h207:{w:["bonds never have to be repaid to investors","interest payments on bonds are optional","issuing bonds reduces the firm's total debt"]},
+h208:{r:"initial public offering",w:["secondary offering","stock split","bond issue"]},
+h209:{w:["vote for the board but get dividends last","never receive dividends of any kind","must be repaid on a fixed maturity date"]},
+h219:{r:"central bank digital currency",w:["cryptocurrency","stablecoin","prepaid card"]},
+h220:{w:["banks, credit unions and insurance companies","the TSX, the Montreal Exchange and the CSE","OSFI, the FCAC and the CDIC"]},
+h222:{w:["set interest rates and print new bank notes","insure deposits and regulate the big banks","collect taxes and pay dividends to investors"]},
+h223:{w:["the full sale price, minus a small fee","a 10% commission on the sale","the original IPO price per share"]},
+h226:{w:["one national securities regulator in Ottawa","the Bank of Canada, acting alone","the CDIC and the Minister of Finance"]},
+h235:{w:["set interest rates for banks","insure investors against losses","license and regulate stockbrokers"]},
+h237:{r:"ETF",w:["mutual fund","GIC","pension fund"]},
+h238:{w:["guarantee investors a fixed return each year","are fully insured by the CDIC","buy a large stake in just one company"]},
+h243:{w:["the government owns the shares until you repay","you can never sell the shares once you buy them","the company stops paying dividends forever"]},
+h245:{w:["sets the key interest rate for all banks","insures deposits up to $100,000 per category","issues bank notes for the Bank of Canada"]},
+h246:{w:["it has the highest growth potential of any investment","it can be cashed out any time without penalty","it pays the highest dividends of any investment"]},
+h252:{w:["esteem","social belonging","safety and security"]},
+h254:{w:["set strict new rules for everyone to follow","cut staff so each person has more authority","raise everyone's pay before asking for input"]},
+h256:{w:["relaxed and hands-off, trusting staff to self-manage","focused on building employee creativity","letting workers set their own goals and methods"]},
+h257:{w:["easy, so no one ever feels pressure or fails","set privately by top managers without discussion","impossible to reach, so people keep pushing harder"]},
+h258:{w:["employees help set and review their own goals","goals are reviewed together on a regular schedule","feedback is given often during the year"]},
+h259:{w:["fast-changing crises where plans shift daily","companies that have no middle managers","one-time emergencies needing quick action"]},
+h260:{w:["rotate employees to new jobs every week","pay every employee exactly the same","remove all goals so no one feels pressure"]},
+h262:{w:["exact pay data that everyone can see","company policy written by HR","the terms of a union contract only"]},
+h263:{w:["work harder for free to prove their worth","ask for a pay cut to match the co-worker","become more loyal to the company"]},
+h272:{w:["lower absenteeism across the company","fewer grievances filed by employees","more engaged and committed workers"]},
+h273:{w:["already experts at their current tasks","about to retire from the company","working alone with no feedback at all"]},
+h275:{w:["cutting everyone's pay so hours can shrink","removing all deadlines from projects","adding more supervision during each shift"]},
+h276:{w:["survey workers about their feelings toward the job","measure lighting levels and their effect on output","rank each worker's needs from basic to highest"]},
+h277:{w:["employment laws no longer apply to most hiring","there are too many applicants for every open job","machines have replaced most HR decisions"]},
+h280:{w:["have too many HR staff with nothing to do","want to avoid paying any recruiting fees","plan to promote only from inside the firm"]},
+h284:{w:["too much experience for the position","asking about benefits in the interview","applying online instead of in person"]},
+h290:{w:["it needs no technology or equipment at all","it replaces the need for managers to coach","it is always held in person in a classroom"]},
+h295:{w:["the rating number given on the form","filing the form in the employee's record","comparing workers publicly with each other"]},
+h296:{w:["piece rates for each unit produced","commission as a percentage of sales","seniority, with raises for each year worked"]},
+};
+
+Object.assign(OV,{
+h297:{w:["all the same amount, whatever the job","only by seniority and years of service","by a fixed rate set by the government"]},
+h299:{w:["be paid less so the team stays equal","never be singled out from the group","be moved to a different team"]},
+h303:{w:["job sharing","flextime","compressed workweeks"]},
+h306:{w:["the Canada Labour Code","the Income Tax Act of Canada","the federal Bank Act"]},
+h307:{w:["a resume and a cover letter","a budget and a sales forecast","an appraisal and an employment contract"]},
+h308:{r:"long, tiring days",w:["more commuting each week","less time off overall","lower total pay"]},
+h309:{r:"handoff problems",w:["less flexibility","higher absenteeism","losing skilled workers"]},
+h311:{w:["owned and run by the federal government","run by the company's management team","kept secret from their own members"]},
+h312:{w:["700,000 public employees across Canada","only federal government employees","only teachers and school staff"]},
+h313:{w:["auto and manufacturing workers","longshore and port workers","nurses and health care staff"]},
+h316:{w:["the right to strike at any time","the Rand Formula for union dues","the right to binding arbitration"]},
+h318:{w:["members are never protected in disputes","wages are always lower than non-union jobs","members never receive any benefits"]},
+h319:{w:["with no legal power to enforce decisions","only on behalf of management, never unions","only during federal and provincial elections"]},
+h320:{w:["the union is automatically decertified","management starts a lockout","the worker is fired on the spot"]},
+h321:{w:["a lockout by management ends","a court orders the workers out","management agrees to the strike"]},
+h322:{w:["they are illegal in every province","they cost the company nothing","workers usually prefer them"]},
+h323:{w:["small family-run shops and cafés","volunteer groups and community clubs","online stores with only a few staff"]},
+h324:{w:["certify a brand-new union at a workplace","increase the dues union members pay","start a strike in an essential service"]},
+h325:{w:["no bonuses, only a fixed basic salary","less pay than most front-line workers","only stock, with no salary at all"]},
+h326:{w:["work part-time and rarely travel for work","have no real responsibility for results","are union members protected by contracts"]},
+h329:{w:["ancient laws from the 1600s in Europe","rights that unions fought against","rules that apply only to managers"]},
+h331:{w:["companies earning profits that were too high","getting too much vacation time each year","paying government taxes on their wages"]},
+h338:{w:["the internet let companies reach more people","demand for goods far exceeded supply","the government banned most advertising"]},
+h341:{w:["only salespeople are responsible for serving customers","customer service is outsourced to another company","profits come first, before customer satisfaction"]},
+h342:{w:["the cheapest products so prices stay low for everyone","every product equally, no matter how much it earns","government contracts instead of regular customers"]},
+h349:{w:["the total cost of making and shipping the product","the profit margin the seller adds on top of costs","the sales tax charged when the product is sold"]},
+h351:{w:["set prices that cover their costs","manufacture goods more efficiently","transport goods to stores and warehouses"]},
+h358:{w:["computers running fully on their own","random guesses about what customers want","rules set by the government"]},
+h360:{r:"Internet of Things",w:["big data","social commerce","data analytics"]},
+h361:{w:["there are more businesses in Canada than there are people","consumers buy very little compared with businesses","B2B sales are unregulated, so they're counted twice"]},
+h362:{r:"more rational",w:["more emotional","less trained","more impulsive"]},
+h364:{w:["use only demographic variables","use only geographic variables","skip segmentation and use mass marketing"]},
+h368:{w:["sell one standard product to every customer in the market","raise prices quickly before competitors can respond","cut advertising and rely only on word of mouth"]},
+h372:{w:["higher prices on the next purchase","fewer warranties to keep costs down","no follow-up so the buyer isn't bothered"]},
+h376:{r:"UPC (Universal Product Code)",w:["RFID chip","brand mark","price tag code"]},
+h377:{w:["are cheaper to print than bar codes","cannot be tracked once the product ships","hold less information, so they scan faster"]},
+h378:{w:["always lowers the price they pay","removes the need to compare products","hides who made the product"]},
+h379:{w:["force them to lower all their prices","stop customers from buying again","remove the need for any promotion"]},
+h380:{w:["the price printed on the package","the package design and colours","the logo and symbol only"]},
+h382:{w:["always build stronger brand loyalty","raise brand equity over the long term","stop all sales once they end"]},
+h388:{w:["sales agents","brokers","wholesalers"]},
+h390:{w:["manufacturer → retailer → wholesaler → consumer","manufacturer → broker → consumer","farmer → broker → consumer"]},
+h392:{w:["prices will always fall when they're removed","products become cheaper to transport and store","retailers will disappear from the channel"]},
+h400:{w:["are salaried employees paid by the head office","earn only from recruiting, never from selling","work only in company-owned retail stores"]},
+h402:{w:["it is the least important part of promotion","it is always given away for free","it replaces the need for advertising"]},
+h403:{r:"names who is paying for it",w:["is always free","is never paid for","only runs on radio"]},
+h407:{w:["one single ad campaign for the whole world","no advertising at all in foreign markets","radio-only ads in every country"]},
+h410:{w:["costs more than running a paid ad","can be repeated as often as the firm wants","is fully controlled by the firm"]},
+h411:{w:["shareholders and the board","suppliers and wholesalers","competitors in the same industry"]},
+h413:{w:["they cost the company nothing to run","consumers almost never bother to enter","they build loyalty that lasts forever"]},
+h431:{r:"owner's equity",w:["shareholders' equity","partners' equity","retained earnings"]},
+h432:{w:["cash and inventory","revenue and expenses","bonds and bank loans"]},
+h437:{w:["accounting and bookkeeping too much","cash flow too much and sales too little","customers too much and costs too little"]},
+h438:{w:["sole proprietorships, no matter their size","non-profits with no money coming in","businesses with only part-time workers"]},
+h448:{w:["how much debt the firm has compared with equity","how much profit the firm earns per share","how much cash the firm has on hand"]},
+h449:{w:["it always increases in value over time","it is recorded as a liability","it pays dividends to shareholders"]},
+h455:{w:["take the 'blood samples' by recording transactions","prepare the financial statements each quarter","record every transaction in the journal"]},
+h456:{w:["budgeting","managing taxes","collecting funds"]},
+h457:{w:["employees show up on time for every shift","products are priced correctly in stores","the company's ads are honest and accurate"]},
+h458:{w:["a list of the firm's past transactions","the firm's annual tax return to the CRA","a certificate showing share ownership"]},
+h467:{w:["skip the paperwork since you trust each other","never repay it, since it's from family","only agree verbally to keep it friendly"]},
+h471:{w:["skip payments on its own bills","factor every invoice twice","accept only cash from customers"]},
+h472:{w:["no interest charged at all","government subsidies on card debt","low annual fees"]},
+h477:{w:["the CDIC and OSFI","the TSX and the Montreal Exchange","the CRA and Statistics Canada"]},
+h481:{w:["the market price of one share today","the dividend paid on each share","the coupon rate on the firm's bonds"]},
+h485:{w:["the money from stock must be repaid with interest","issuing stock adds debt to the balance sheet","stock has a maturity date like a bond"]},
+h489:{w:["monetary policy","bank notes","funds management"]},
+h490:{w:["prints its own money for traders","charges interest on every trade","insures deposits like a bank"]},
+h494:{r:"e-money",w:["cryptocurrency","CBDCs","bartering"]},
+h495:{w:["can't be sent across international borders","has no security protection at all","must be printed like paper money"]},
+h496:{w:["the CDIC","the TSX","each bank's CEO"]},
+h498:{w:["insure deposits up to $100,000","print and distribute bank notes","set federal and provincial tax rates"]},
+h499:{w:["printing and distributing bank notes","running the Toronto Stock Exchange","insuring stocks and mutual funds"]},
+h500:{w:["a private bank owned by shareholders","a stock exchange for small companies","a credit union for federal workers"]},
+h501:{w:["the fees a bank charges at its ATMs","the profit a bank makes from stock trading","the grants a bank gets from the government"]},
+h504:{w:["you can withdraw any time with no penalty","it pays no interest until you close it","it is a type of stock that pays dividends"]},
+h507:{w:["higher loan rates but many more branches","more branches worldwide than the big banks","no savings accounts, only chequing"]},
+h510:{r:"EFT",w:["bartering","factoring","short selling"]},
+h515:{w:["day traders","stockbrokers","credit unions"]},
+h516:{r:"OTC market",w:["primary market","TSX","Montreal Exchange"]},
+h522:{w:["it doubles the company's total value","it pays shareholders a special dividend","it's required by law every few years"]},
+h523:{w:["10 of Canada's biggest banks","all 1,600 credit unions in Canada","500 of the largest U.S. companies"]},
+h526:{r:"MER",w:["yield","P/E ratio","coupon rate"]},
+h529:{w:["short selling","day trading","buying on margin"]},
+h531:{r:"FMIs",w:["individual credit cards","daily stock prices","union contracts"]},
+});
+
+const OV3={
+h4:{r:"routine, repetitive work like fast food"},
+h11:{r:"making the work itself more challenging"},
+h13:{r:"people can use creativity to solve problems"},
+h17:{r:"Am I treated fairly compared to others?"},
+h18:{r:"keep their inputs and outputs fair compared to others"},
+h24:{r:"move down levels and have several needs at once"},
+h32:{r:"a database of employees' skills and education"},
+h47:{r:"use the results to make decisions"},
+h57:{r:"women, Indigenous peoples, persons with disabilities, visible minorities",w:["union members, managers, part-timers and students","full-time employees, managers and recent graduates","senior staff, executives, contractors and interns"]},
+h63:{r:"they need people skills like listening and empathy"},
+h70:{r:"can hire anyone, who must then join the union"},
+h89:{r:"20 times the lowest-paid employee's pay",w:["246 times the average worker's pay","whatever amount the board agrees to","5 times the average manager's pay"]},
+h99:{r:"global competition and more service and part-time jobs"},
+h104:{r:"CRM",w:["mass marketing","niche marketing","test marketing"]},
+h106:{r:"define the question"},
+h116:{r:"objective and easy to measure"},
+h125:{r:"value package",w:["product line","product mix","core benefit"]},
+h136:{r:"ignores what customers will pay"},
+h145:{r:"IMC",w:["publicity","the promotion mix","direct marketing"]},
+h184:{r:"obtain funds and control their use"},
+h186:{r:"forecasting financial needs"},
+h196:{r:"2% off if paid in 10 days; full amount due in 30"},
+h209:{r:"get dividends first but usually can't vote"},
+h219:{r:"CBDC",w:["cryptocurrency","stablecoin","e-money"]},
+h220:{r:"institutions, markets, and clearing and settlement systems"},
+h222:{r:"raise long-term funds and let investors trade"},
+h238:{r:"pool money to buy many different securities"},
+h243:{r:"losses are magnified and margin calls happen"},
+h245:{r:"buys from every seller and sells to every buyer"},
+h257:{r:"attainable, accepted and backed by feedback"},
+h259:{r:"stable situations that allow long-range plans"},
+h272:{r:"higher recruiting and training costs"},
+h275:{r:"letting people fit work around personal needs"},
+h277:{r:"qualified workers are harder to find"},
+h290:{r:"consistent content at convenient times"},
+h296:{r:"job grades with set pay ranges"},
+h306:{r:"the Charter of Rights and Freedoms"},
+h311:{r:"democratic and accountable to members"},
+h316:{r:"the right to know about hazards"},
+h319:{r:"like a court, but more informally"},
+h323:{r:"essential services like railways or ports"},
+h326:{r:"carry personal liability and work long hours"},
+h329:{r:"recent gains that unions helped win"},
+h341:{r:"everyone works toward customer satisfaction"},
+h342:{r:"the most profitable products"},
+h349:{r:"what is exchanged for ownership or use of a product"},
+h358:{r:"human judgment"},
+h361:{r:"items are resold several times along the way"},
+h368:{r:"keep customers with products that fit their exact needs"},
+h376:{r:"UPC",w:["RFID chip","brand mark","QR tag"]},
+h378:{r:"assures quality and saves search time"},
+h379:{r:"make new products easier to launch"},
+h388:{r:"manufacturers' agents",w:["sales agents","industrial brokers","wholesale distributors"]},
+h400:{r:"earn from their own sales and from recruits"},
+h402:{r:"the product itself can promote, like free samples"},
+h403:{r:"has an identified sponsor",w:["is always free to run","is never paid for","only runs on radio or TV"]},
+h432:{r:"common stock and retained earnings",w:["cash and inventory accounts","revenue and expense accounts","bonds and bank loan accounts"]},
+h438:{r:"public corporations"},
+h448:{r:"how fast inventory turns into sales"},
+h456:{r:"designing ads",w:["budgeting","managing taxes","collecting funds"]},
+h458:{r:"a plan for revenues and how to use resources"},
+h471:{r:"cover slow-paying accounts"},
+h472:{r:"high interest and late penalties"},
+h477:{r:"DBRS, S&P and Moody's"},
+h481:{r:"a dollar amount set in the charter"},
+h485:{r:"dividends aren't tax deductible"},
+h489:{r:"setting income tax rates",w:["monetary policy","issuing bank notes","funds management"]},
+h490:{r:"finds trading partners and gives credits"},
+h495:{r:"it isn't widely accepted yet"},
+h496:{r:"the Minister of Finance",w:["the CDIC's president","the TSX board","each bank's CEO"]},
+h498:{r:"build public confidence in the system"},
+h499:{r:"consumer protection and financial literacy"},
+h500:{r:"a Crown corporation that insures deposits"},
+h501:{r:"loan interest earned minus interest paid out"},
+h504:{r:"you can't withdraw early; longer terms pay more"},
+h507:{r:"better rates but fewer branches"},
+h515:{r:"institutional investors",w:["day traders","retail stockbrokers","credit union members"]},
+};
+for(const k in OV3){OV[k]=Object.assign(OV[k]||{},OV3[k])}
+
+const OV4={
+h5:{r:"which lighting level gave the best output"},
+h6:{r:"felt special and part of a group"},
+h22:{r:"feel connected to the company and stay"},
+h30:{r:"prepare a human resource inventory"},
+h37:{r:"overlooked employees may resent it"},
+h64:{r:"represent members in negotiations"},
+h65:{r:"minimum wage and child-labour laws"},
+h97:{r:"are covered by a collective agreement"},
+h98:{r:"pay and promotion by seniority, not merit"},
+h99:{r:"global competition and job shifts"},
+h111:{r:"fewer, larger buyers"},
+h124:{r:"loyal customers cost less to keep than new ones"},
+h148:{r:"the firm can't control what's said"},
+h183:{r:"acquires and manages the firm's funds"},
+h207:{r:"bondholders can't vote"},
+h220:{r:"institutions, markets, and settlement systems",w:["banks, credit unions and insurance companies","the TSX, the Montreal Exchange and the CSE","OSFI, the FCAC and the CDIC"]},
+h226:{r:"provincial securities commissions"},
+h235:{r:"measure the market's trend"},
+h249:{r:"the content of work"},
+h250:{r:"only unmet needs"},
+h256:{r:"busy watching people closely"},
+h258:{r:"goals are forced, not agreed on"},
+h262:{r:"perceptions of fairness"},
+h276:{r:"time each task in a job"},
+h280:{r:"lack the expertise or time"},
+h286:{r:"people may embellish their abilities"},
+h318:{r:"pay may follow seniority, not skill"},
+h325:{r:"high pay even in bad years"},
+h331:{r:"unsafe conditions and unfair treatment"},
+h338:{r:"production capacity exceeded demand"},
+h343:{r:"non-profits use marketing too"},
+h364:{r:"use all the variables together"},
+h382:{r:"weaken brand loyalty"},
+h392:{r:"their activities still must be done"},
+h402:{r:"products can promote themselves"},
+h407:{r:"regionalism"},
+h411:{r:"customer-contact staff"},
+h437:{r:"the product, not running the business"},
+h457:{r:"transactions follow IFRS"},
+h458:{r:"a plan for using resources"},
+h467:{r:"put the terms in writing"},
+h499:{r:"consumer protection"},
+h500:{r:"a Crown corporation insuring deposits"},
+h504:{r:"you can't withdraw early"},
+h523:{r:"about 250 large Canadian companies"},
+h57:{r:"four groups that faced past discrimination",w:["union members and part-time staff","managers and senior executives","full-time employees only"]},
+};
+for(const k in OV4){OV[k]=Object.assign(OV[k]||{},OV4[k])}
+
+for(const b of B){const o=OV[b.id];if(o){if(o.w)b.w=o.w;if(o.r)b.r=o.r}}
+/* ---------- build question pool ---------- */
+function genGloss(c){const list=G[c];const [t,d]=pick(list);const others=list.filter(x=>x[0]!==t);const ws=shuf(others).slice(0,3);
+ if(Math.random()<.5)return{id:"g"+c+"d"+t,c,q:`Which term matches this description: “${d}”?`,p:"Pick the word that means this.",r:t,w:ws.map(x=>x[0]),e:`${t}: ${d}.`};
+ return{id:"g"+c+"t"+t,c,q:`${t} is best described as:`,p:`What does “${t}” mean?`,r:d,w:ws.map(x=>x[1]),e:`${t}: ${d}.`}}
+function genMath(m){const o=m[2]();return{id:"m"+m[1],c:m[0],q:o.q,p:o.p,r:o.r,w:uniq(o.r,o.w),e:o.e}}
+function materialize(x){const N=pick(NAMES),C=pick(COS);const opts=shuf([x.r,...uniq(x.r,x.w)]);return{...x,q:fill(x.q,N,C),p:fill(x.p||"",N,C),e:fill(x.e||"",N,C),opts,ans:opts.indexOf(x.r)}}
+
+/* ---------- storage ---------- */
+const KEY="bus100drill.v1";let S={miss:[],seen:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.miss)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function build(chs,n,onlyMiss){
+ const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const out=[],seenQ=new Set(),usedTerms=new Set(),usedMath=new Set();let text="";
+ const add=x=>{if(!x)return false;const k=norm(x.q);if(seenQ.has(k))return false;seenQ.add(k);out.push(x);text+=" "+norm(x.q)+" | "+norm(x.r);return true};
+ const glossOK=c=>{const free=G[c].filter(([t])=>!usedTerms.has(t)&&!text.includes(norm(t)));if(!free.length)return null;const [t,d]=pick(free);usedTerms.add(t);
+  const ws=shuf(G[c].filter(x=>x[0]!==t)).slice(0,3);
+  return Math.random()<.5?{id:"g"+c+"d"+t,c,q:`Which term matches this description: “${d}”?`,p:"Pick the word that means this.",r:t,w:ws.map(x=>x[0]),e:`${t}: ${d}.`}
+   :{id:"g"+c+"t"+t,c,q:`${t} is best described as:`,p:`What does “${t}” mean?`,r:d,w:ws.map(x=>x[1]),e:`${t}: ${d}.`}};
+ const mathOK=m=>{if(!m||usedMath.has(m[1]))return null;usedMath.add(m[1]);return genMath(m)};
+ if(onlyMiss){for(const id of shuf(S.miss)){if(out.length>=n)break;
+   if(id[0]=="h"){const b=B.find(x=>x.id==id);if(b&&chs.includes(b.c))add(b)}
+   else if(id[0]=="m"){const m=M.find(x=>"m"+x[1]==id);if(m&&chs.includes(m[0]))add(mathOK(m))}
+   else if(id[0]=="g"){const cc=+id.slice(1,3);if(chs.includes(cc))add(glossOK(cc))}}
+  return shuf(out).map(materialize)}
+ const byC=chs.map(c=>shuf(B.filter(x=>x.c==c)).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0)));const hand=[];
+ for(let i=0;byC.some(l=>i<l.length);i++)for(const l of shuf(byC))if(i<l.length)hand.push(l[i]);
+ const nHand=Math.round(n*.72),nMath=Math.max(1,Math.round(n*.1));
+ let k=0;while(out.length<nHand&&k<hand.length)add(hand[k++]);
+ const ms=shuf(M.filter(m=>chs.includes(m[0])));for(const m of ms){if(out.length>=nHand+nMath)break;add(mathOK(m))}
+ let guard=0;while(out.length<n&&guard++<400){add(glossOK(pick(chs)))}
+ while(out.length<n&&k<hand.length)add(hand[k++]);
+ return shuf(out).slice(0,n).map(materialize)}
+/* ---------- UI ---------- */
+const el=id=>document.getElementById(id);
+let sel=new Set(Object.keys(CH).map(Number)),len=20,round=[],idx=0,res=[],answered=false;
+function chips(){el("chips").innerHTML="";for(const c of Object.keys(CH).map(Number)){const b=document.createElement("button");b.className="chip";b.style.setProperty("--c",CH[c][1]);b.setAttribute("aria-pressed",sel.has(c));b.innerHTML='<span class="dot"></span><span><b></b><small></small></span>';b.querySelector("b").textContent="Ch. "+c;b.querySelector("small").textContent=CH[c][0];b.onclick=()=>{sel.has(c)?sel.delete(c):sel.add(c);chips()};el("chips").appendChild(b)}
+ el("start").disabled=!sel.size;el("missBtn").textContent=`Retry my misses (${S.miss.length})`;el("missBtn").disabled=!S.miss.length}
+function lens(){el("lens").innerHTML="";for(const n of [10,20,30,50,100]){const b=document.createElement("button");b.className="seg";b.textContent=n==100?"100 (exam mode)":n;b.setAttribute("aria-pressed",n==len);b.onclick=()=>{len=n;lens()};el("lens").appendChild(b)}}
+el("allOn").onclick=()=>{sel=new Set(Object.keys(CH).map(Number));chips()};el("allOff").onclick=()=>{sel.clear();chips()};
+function show(v){for(const s of ["setup","quiz","results"])el(s).style.display=s==v?"block":"none";window.scrollTo({top:0})}
+function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;round=build(chs,len,onlyMiss);if(!round.length)return;idx=0;res=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);show("quiz");track();render()}
+el("start").onclick=()=>begin(false);el("missBtn").onclick=()=>begin(true);
+let t0=0,tick=null;const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function clock(){if(!t0)return;const s=Math.round((Date.now()-t0)/1000),n=round.length;el("count").textContent=`${idx+1} of ${n} · ${mmss(s)}`+(n>=100?` / ${n}:00`:"")}
+function track(){el("track").className="track"+(round.length>30?" dense":"");el("track").innerHTML=round.map((_,i)=>`<span class="stn ${res[i]===true?"ok":res[i]===false?"bad":""} ${i==idx?"now":""}"></span>`).join("")}
+function render(){const x=round[idx];answered=false;el("card").style.setProperty("--c",CH[x.c][1]);el("tag").textContent=`Ch. ${x.c} · ${CH[x.c][0]}`;clock();
+ el("qtext").textContent=x.q;el("plain").textContent=x.p||"Read it slowly: who is doing what, and which term names it?";el("plain").style.display="none";el("plainBtn").style.display="inline-block";
+ el("opts").innerHTML="";x.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="k"></span><span></span>';b.firstChild.textContent=i+1;b.lastChild.textContent=o;b.onclick=()=>choose(i);el("opts").appendChild(b)});
+ el("fb").style.display="none";el("nextRow").style.display="none";track()}
+el("plainBtn").onclick=()=>{el("plain").style.display="block";el("plainBtn").style.display="none"};
+function choose(i){if(answered)return;answered=true;const x=round[idx],ok=i==x.ans;res[idx]=ok;
+ const bs=[...el("opts").children];bs.forEach((b,j)=>{b.disabled=true;if(j==x.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")});
+ const key=x.id[0]=="g"?"g"+x.c:x.id;S.seen[x.id]=(S.seen[x.id]||0)+1;
+ if(ok){S.miss=S.miss.filter(m=>m!==key)}else if(!S.miss.includes(key))S.miss.push(key);save();
+ el("fb").innerHTML="<b></b><span></span>";el("fb").firstChild.textContent=ok?"Correct.":"Not quite. Answer: "+x.r;el("fb").firstChild.style.color=ok?"var(--ok)":"var(--bad)";el("fb").lastChild.textContent=x.e||"";el("fb").style.display="block";
+ el("next").textContent=idx==round.length-1?"See results":"Next";el("nextRow").style.display="flex";el("next").focus();x.pick=x.opts[i];track()}
+el("next").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};
+el("quit").onclick=()=>{round=round.slice(0,idx+(answered?1:0));if(!round.length){show("setup");chips();return}finish()};
+function finish(){clearInterval(tick);const secs=Math.round((Date.now()-t0)/1000);const n=round.length,c=res.filter(Boolean).length;el("score").textContent=Math.round(c/n*100)+"%";el("sumline").textContent=`${c} of ${n} correct in ${mmss(secs)}`+(n>=100?` (exam pace is 100:00 for 100 questions; you ${secs<=6000?"finished in time":"went over"}).`:".")+" Every new round builds a different set.";
+ const by={};round.forEach((x,i)=>{by[x.c]=by[x.c]||[0,0];by[x.c][1]++;if(res[i])by[x.c][0]++});
+ el("bars").innerHTML="";for(const k of Object.keys(by)){const [a,t]=by[k],p=Math.round(a/t*100);const r=document.createElement("div");r.className="bar";r.style.setProperty("--c",CH[k][1]);r.innerHTML='<span></span><i><span></span></i><em></em>';r.firstChild.textContent=`Ch. ${k} (${a}/${t})`;r.children[1].firstChild.style.width=p+"%";r.lastChild.textContent=p+"%";el("bars").appendChild(r)}
+ const ms=round.filter((_,i)=>!res[i]);el("missHead").style.display=ms.length?"block":"none";el("retryMiss").disabled=!S.miss.length;el("missList").innerHTML="";
+ for(const x of ms){const d=document.createElement("div");d.className="miss";d.style.setProperty("--c",CH[x.c][1]);d.innerHTML='<p><b></b></p><p class="y"></p><p class="a"></p><p></p>';d.children[0].firstChild.textContent=x.q;d.children[1].textContent="You picked: "+(x.pick||"(skipped)");d.children[2].textContent="Answer: "+x.r;d.children[3].textContent=x.e||"";el("missList").appendChild(d)}
+ show("results")}
+el("again").onclick=()=>begin(false);el("retryMiss").onclick=()=>begin(true);el("toSetup").onclick=()=>{show("setup");chips()};
+document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block")return;if(/^[1-4]$/.test(e.key)&&!answered){choose(+e.key-1)}else if((e.key=="p"||e.key=="P")&&!answered){el("plainBtn").click()}else if(e.key=="Enter"&&answered&&document.activeElement.id!="quit"){e.preventDefault();el("next").click()}});
+chips();lens();
+}
+</script>
+</body></html>
