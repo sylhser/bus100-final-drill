@@ -2278,7 +2278,9 @@ el("start").onclick=()=>begin(false);el("missBtn").onclick=()=>begin(true);
 let t0=0,tick=null;const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function clock(){if(!t0)return;const s=Math.round((Date.now()-t0)/1000),n=round.length;el("count").textContent=`${idx+1} of ${n} · ${mmss(s)}`+(n>=100?` / ${n}:00`:"")}
 function track(){el("track").className="track"+(round.length>30?" dense":"");el("track").innerHTML=round.map((_,i)=>`<span class="stn ${res[i]===true?(lucky[i]?"luck":"ok"):res[i]===false?"bad":""} ${i==idx?"now":""}"></span>`).join("")}
-function render(){const x=round[idx];answered=false;el("card").style.setProperty("--c",CH[x.c][1]);el("tag").textContent=`Ch. ${x.c} · ${CH[x.c][0]}`;clock();
+const hideCh=()=>lastBack=="setup";
+function showCh(x){el("card").style.setProperty("--c",CH[x.c][1]);el("tag").textContent=`Ch. ${x.c} · ${CH[x.c][0]}`}
+function render(){const x=round[idx];answered=false;if(hideCh()){el("card").style.setProperty("--c","#6b7280");el("tag").textContent="Which chapter? Decide as you answer"}else showCh(x);clock();
  el("qtext").textContent=x.q;el("plain").textContent=x.p||"Read it slowly: who is doing what, and which term names it?";el("plain").style.display="none";el("plainBtn").style.display="inline-block";
  el("opts").innerHTML="";x.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="k"></span><span></span>';b.firstChild.textContent=i+1;b.lastChild.textContent=o;b.onclick=()=>choose(i);el("opts").appendChild(b)});
  el("fb").style.display="none";el("nextRow").style.display="none";
@@ -2292,7 +2294,7 @@ function whyRows(x,pick,ok){const rows=[];if(x.e)rows.push(["Why",x.e]);
 function whyBox(x,pick,ok){const d=document.createElement("div");d.className="why";for(const [k,v] of whyRows(x,pick,ok)){const p=document.createElement("p"),s=document.createElement("span");s.className="k";s.textContent=k;p.appendChild(s);const t=document.createElement("span");t.textContent=v;p.appendChild(t);d.appendChild(p)}return d}
 function choose(i,self){if(answered)return;if(conf&&!cf&&!self)return;answered=true;const x=round[idx],ok=i==x.ans,luck=ok&&conf&&cf=="guess";res[idx]=ok;lucky[idx]=luck;
  if(i>=0&&!self){const bs=[...el("opts").children];bs.forEach((b,j)=>{b.disabled=true;if(j==x.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")})}
- el("sureRow").style.display="none";
+ el("sureRow").style.display="none";showCh(x);
  const key=x.id[0]=="g"?"g"+x.c:x.id;S.seen[x.id]=(S.seen[x.id]||0)+1;
  const tp=x.t||topicFor(x);if(tp){const st=S.tp[tp]||[0,0];S.tp[tp]=[st[0]+(ok&&!luck?1:0),st[1]+1]}
  if(ok&&!luck){S.miss=S.miss.filter(m=>m!==key)}else if(!S.miss.includes(key)&&x.id[0]!="x")S.miss.push(key);save();
