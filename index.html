@@ -32,6 +32,89 @@ header p{margin:0;color:var(--mute)}
 <p>Chapters 11–18. Every round is a new random mix, worded like the textbook, with a plain-words button when the wording gets heavy.</p>
 <div class="rail" aria-hidden="true"></div>
 </header>
+<style>
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.nav button{min-height:40px;padding:6px 14px;border:0;border-radius:999px;background:var(--card);font-weight:700;font-size:14.5px}
+.nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.view{display:none;margin-top:18px}
+.view h2{font-size:22px;margin:22px 0 10px}
+.lede{color:var(--mute);margin:0 0 10px}
+.chrow{display:flex;gap:6px;flex-wrap:wrap}
+.chrow button{min-height:40px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700}
+.chrow button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.tcard{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:12px;border-left:6px solid var(--c)}
+.tcard h3{margin:0 0 6px;font-size:18px}
+.tcard ul{margin:6px 0 10px;padding-left:20px}.tcard li{margin:4px 0}
+.tcard .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{min-height:40px;padding:6px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;font-size:14px}
+.small.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.stat{font-size:13.5px;color:var(--mute);font-weight:600}
+.mx{width:100%;border-collapse:collapse;margin:8px 0}.mx td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.mx td:first-child{font-weight:700;width:38%}
+.tell{background:var(--bg);border-left:4px solid var(--c);padding:8px 12px;border-radius:6px;margin:6px 0 10px}
+.tell b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-right:6px}
+.fbox{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.fbox code{font:700 15px/1.4 Figtree,system-ui,sans-serif}
+.ans{display:none;margin-top:8px;border-left:4px solid var(--ok);padding:6px 10px}
+.fc{background:var(--card);border-radius:18px;padding:28px 22px;min-height:220px;display:grid;place-items:center;text-align:center;border-top:8px solid var(--c);margin-top:12px}
+.fc .face{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.35}
+.fc .back{display:none;margin-top:14px;font-size:18px;color:var(--mute)}
+.fc .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.sure{display:none;gap:8px;align-items:center;margin:4px 0 6px;flex-wrap:wrap}
+.sure span{font-weight:700;font-size:14px;color:var(--mute)}
+.sure button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.loud{display:none;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:14px;margin-top:8px}
+.stn.luck{background:#e0a800}.stn.luck::after{border-color:#e0a800;background:#e0a800}
+.pbar{display:grid;grid-template-columns:minmax(0,1fr) 120px 7em auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.pbar i{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.pbar i span{display:block;height:100%;background:var(--c)}
+.pbar em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}
+@media(max-width:560px){.pbar{grid-template-columns:minmax(0,1fr) 3.5em auto}.pbar i{display:none}}
+</style>
+<nav class="nav" id="nav">
+<button data-v="setup">Practice</button><button data-v="learn">Learn</button><button data-v="mix">Mix-ups</button><button data-v="ratios">Ratios</button><button data-v="cards">Flashcards</button><button data-v="prog">Progress</button>
+</nav>
+
+<section class="view" id="learn">
+<p class="lede">Pick a chapter. Read a topic, then hit "Quiz me" right away while it's fresh. Saying each point out loud helps it stick.</p>
+<div class="chrow" id="lChips"></div>
+<div id="lBody"></div>
+</section>
+
+<section class="view" id="mix">
+<p class="lede">The pairs the exam likes to swap. Learn the one-line test for each group, then drill only these.</p>
+<div class="row" style="margin-top:0"><button class="go" id="mixDrill">Drill all mix-ups (20)</button></div>
+<div class="chrow" id="mChips" style="margin-top:14px"></div>
+<div id="mBody"></div>
+</section>
+
+<section class="view" id="ratios">
+<p class="lede">Your prof's competencies say formulas will be provided, but you need to know what the answer MEANS. Try each example before you reveal it.</p>
+<div class="row" style="margin-top:0"><button class="go" id="mathDrill">Drill number questions (20)</button></div>
+<div id="rBody"></div>
+</section>
+
+<section class="view" id="cards">
+<div id="cSetup">
+<p class="lede">Cards you miss come back again until you get them. Cards you know show up less over time.</p>
+<h2>Chapters</h2><div class="chrow" id="cChips"></div>
+<h2>Show first</h2><div class="row" id="cDir"></div>
+<div class="row" style="margin-top:18px"><button class="go" id="cStart">Start 20 cards</button><span class="stat" id="cInfo"></span></div>
+</div>
+<div id="cPlay" style="display:none">
+<div class="meta"><span id="cTag"></span><span id="cCount"></span></div>
+<div class="fc" id="fc"><div><div class="lbl" id="cLbl"></div><div class="face" id="cFace"></div><div class="back" id="cBack"></div></div></div>
+<div class="row" id="cFlipRow"><button class="go" id="cFlip">Flip (space)</button><button class="ghost" id="cEnd">End</button></div>
+<div class="row" id="cRateRow" style="display:none"><button class="ghost" id="cAgain" style="border-color:var(--bad)">Again (1)</button><button class="go" id="cGot" style="background:var(--ok)">Got it (2)</button></div>
+</div>
+<div id="cDone" style="display:none"><div class="big" id="cScore"></div><p id="cSum" style="color:var(--mute)"></p><div class="row"><button class="go" id="cMore">20 more cards</button><button class="ghost" id="cBack2">Change chapters</button></div></div>
+</section>
+
+<section class="view" id="prog">
+<p class="lede">Every answer you give is tracked by topic on this device. Guessed-right answers count as not known yet.</p>
+<div class="row" style="margin-top:0"><button class="go" id="weakBtn2">Drill my weakest (20)</button><button class="ghost" id="resetBtn">Reset my stats</button></div>
+<p class="stat" id="progNote"></p>
+<div id="pBody"></div>
+</section>
+
 
 <style>
 #setup h2,#results h2{font-size:22px;margin:22px 0 10px}
@@ -57,8 +140,11 @@ header p{margin:0;color:var(--mute)}
 <h2>Question style</h2>
 <div class="row" id="styles"></div>
 <p class="note" id="styleNote" style="margin-top:6px"></p>
-<div class="row" style="margin-top:22px"><button class="go" id="start">Start a new round</button><button class="ghost" id="missBtn">Retry my misses</button></div>
-<p class="note">Questions are written fresh from your study guide and textbook notes, not copied from Cindy's Connect quizzes, so those stay useful as a real test. Number questions (ratios, break-even, bonds, stocks) get new numbers every time. The 100-question exam mode mixes all your selected chapters and shows a timer against the real pace of 1 minute per question. Scenarios only mode gives you nothing but situation questions, like the real exam. After every answer you get the reasoning: why the right answer fits, what the answer you picked actually means, and the key term to remember. Keys: 1–4 to answer, P for plain words, Enter for next.</p>
+<h2>How to answer</h2>
+<div class="row" id="modes"></div>
+<p class="note" id="modeNote" style="margin-top:6px"></p>
+<div class="row" style="margin-top:22px"><button class="go" id="start">Start a new round</button><button class="ghost" id="missBtn">Retry my misses</button><button class="ghost" id="weakBtn">Drill my weakest</button></div>
+<p class="note">Questions are written fresh from your study guide and textbook notes, not copied from Cindy's Connect quizzes, so those stay useful as a real test. Number questions (ratios, break-even, bonds, stocks) get new numbers every time. The 100-question exam mode mixes all your selected chapters and shows a timer against the real pace of 1 minute per question. Scenarios only mode gives you nothing but situation questions, like the real exam. Use the tabs up top to learn a chapter, drill mix-ups, practise ratios, flip flashcards, or see your weak spots. After every answer you get the reasoning: why the right answer fits, what the answer you picked actually means, and the key term to remember. Keys: 1–4 to answer, P for plain words, Enter for next.</p>
 </section>
 
 <style>
@@ -93,8 +179,11 @@ header p{margin:0;color:var(--mute)}
 <div class="q" id="qtext"></div>
 <button class="plainBtn" id="plainBtn">Say it in plain words</button>
 <div class="plain" id="plain"></div>
+<div class="row sure" id="sureRow"><span>How sure are you?</span><button class="seg" id="sureBtn">Sure (S)</button><button class="seg" id="guessBtn">Guessing (G)</button></div>
 <div class="opts" id="opts"></div>
+<div class="loud" id="loud"><b>Say the answer and WHY out loud.</b><p class="stat" style="margin:4px 0 10px">Name the concept, then point to the clue in the question that proves it.</p><button class="go" id="revealBtn">Reveal (R)</button></div>
 <div class="fb" id="fb"></div>
+<div class="row" id="selfRow" style="display:none;margin-top:12px"><span class="stat">Did you say it right?</span><button class="go" id="gotIt" style="background:var(--ok)">I got it (Y)</button><button class="ghost" id="missedIt" style="border-color:var(--bad)">I missed it (N)</button></div>
 <div class="row next" id="nextRow"><button class="go" id="next">Next</button><button class="ghost" id="quit">End round</button></div>
 </div>
 </section>
@@ -2034,6 +2123,146 @@ function build(chs,n,onlyMiss){
  let guard=0;while(!scen&&out.length<n&&guard++<400){add(glossOK(pick(chs)))}
  while(out.length<n&&k<hand.length)add(hand[k++]);
  return shuf(out).slice(0,n).map(materialize)}
+/* ---------- STUDY DATA ---------- */
+const NOTES={
+11:[
+{id:"11a",t:"Motivation and rewards",k:["intrinsic","extrinsic","morale","job satisfaction","engag","motivation is","disengaged"],pts:["Motivation = the drive to put effort toward goals. Job satisfaction = feeling of accomplishment from doing the job well. Morale = workers' attitude toward the workplace.","Intrinsic reward = the good feeling inside you from doing good work. Extrinsic reward = given by someone else: pay, praise, promotion.","Happy, engaged workers: fewer absences, fewer accidents and errors, less turnover (lower hiring and training costs), more productivity."]},
+{id:"11b",t:"Taylor and the Hawthorne studies",k:["taylor","scientific management","time-motion","hawthorne","mayo","one best way","lighting","western electric"],pts:["Frederick Taylor = father of scientific management: time-motion studies, the one best way, standard rules, pay tied to output.","What Taylor missed: the human side (feelings, social needs). It still fits routine work like assembly lines and fast food.","Hawthorne studies (Elton Mayo, Western Electric, 1927): output rose no matter how the lighting changed, because workers felt noticed, involved and part of a group.","Hawthorne effect = people work harder when they know they're being watched or given attention."]},
+{id:"11c",t:"Maslow and ERG",k:["maslow","self-actualization","esteem","physiological","safety need","social need","belonging","erg","alderfer","hierarchy"],pts:["Maslow, bottom to top: physiological, safety, social, esteem, self-actualization.","Only UNMET needs motivate. Once a need is satisfied, a higher one takes over.","How to spot the level: food or rent = physiological; job security = safety; friends and belonging = social; recognition or status = esteem; growth or becoming your best = self-actualization.","ERG (Alderfer) = Existence, Relatedness, Growth. Unlike Maslow, you can slide back down when a higher need is blocked (frustration-regression)."]},
+{id:"11d",t:"Herzberg's two factors",k:["herzberg","hygiene","motivator","two-factor","maintenance factor"],pts:["Motivators = the job itself: achievement, recognition, responsibility, the work, growth, advancement. These create satisfaction.","Hygiene (maintenance) factors = the environment: pay, policies, supervision, working conditions, security, relationships. These only stop complaints.","Pay is a HYGIENE factor. A raise reduces complaints but won't make people work harder long-term.","To motivate, change the work (more responsibility, recognition), not the perks."]},
+{id:"11e",t:"Job design",k:["enrichment","enlargement","rotation","simplification","task identity","task significance","skill variety","autonomy","feedback","job characteristics","whole bike"],pts:["Job enrichment = more responsibility and meaning (based on Herzberg's motivators).","Job enlargement = more tasks of the same level. Job rotation = moving between jobs.","Job simplification = small simple steps: efficient but boring.","Job characteristics: skill variety, task identity (whole job start to finish), task significance (affects others), autonomy (freedom), feedback (knowing how you're doing)."]},
+{id:"11f",t:"McGregor and management styles",k:["theory x","theory y","theory z","mcgregor","ouchi","participative","empower","directive"],pts:["Theory X: people dislike work and must be controlled; motivators are fear and money.","Theory Y: people like work, seek responsibility and are creative, so empower them.","Theory X can still make sense in emergencies and for strict safety rules.","Participative management = giving employees a say in decisions."]},
+{id:"11g",t:"Goals, expectancy, equity, reinforcement",k:["management by objectives","mbo","goal","vroom","expectancy","equity theory","adams","reinforcement","effort","reward worth","compared","fairness","praise"],pts:["MBO: managers and workers set goals TOGETHER and review them regularly. Goals forced from the top kill it.","Vroom's expectancy theory has 3 questions: Can I do it? If I do it, will I be rewarded? Is the reward worth it? A 'no' to any one drops effort.","Equity theory (Adams): people compare their pay and effort with others'. The best fix for feeling treated unfairly is clear, frequent communication.","Reinforcement: rewarded behaviour is repeated; punished behaviour stops."]}],
+12:[
+{id:"12a",t:"HR planning and job analysis",k:["human resource planning","hr inventory","human resource inventory","job analysis","job description","job specification","skills inventory","future demand","strategic plan"],pts:["HR planning steps: strategic plan, HR inventory (who you have), job analysis, assess future demand, assess future supply, then a plan.","Job analysis studies the job and produces two documents.","Job DESCRIPTION = about the job (duties, conditions). Job SPECIFICATION = about the person (skills, education, experience)."]},
+{id:"12b",t:"Recruiting and selection",k:["recruit","internal","external","contingent","temporary","application","interview","employment test","background","probation","hire"],pts:["Internal recruiting is cheaper and boosts morale but can upset people who were passed over. External recruiting brings new skills.","Contingent workers (temporary, part-time, contract) suit seasonal or unpredictable demand.","Selection: application, interviews, employment tests (must be job-related), background investigation, probationary (trial) period.","The probationary period lets a firm let go of someone who interviewed well but can't do the job."]},
+{id:"12c",t:"Training and development",k:["training","onboarding","orientation","vestibule","simulation","apprentic","mentor","management development","on-the-job","off-the-job","networking"],pts:["Training steps: assess needs, design activities, evaluate how well it worked.","Onboarding = learning values, people and how your job fits. Orientation = the welcome.","Vestibule training = real equipment in a classroom (cash registers). Job simulation = copies real, often dangerous conditions (pilots, cranes).","Apprenticeship = years of learning from a skilled worker. Online training = the same content for everyone, anytime.","Management development = people skills for managers: listening, conflict, leadership."]},
+{id:"12d",t:"Performance appraisal",k:["appraisal","performance","standards","360","evaluat","corrective","review"],pts:["6 steps: set standards, COMMUNICATE them, evaluate, DISCUSS the results, take corrective action, use results for decisions.","A surprise low rating means the standards were never communicated. A rating with no conversation skipped the discussion step.","360-degree review = feedback from bosses, peers and the people you supervise.","The direct supervisor should do the evaluation."]},
+{id:"12e",t:"Pay and benefits",k:["pay","salary","wage","commission","piecework","gain-sharing","profit-sharing","stock option","benefit","cafeteria","statutory","discretionary","fringe","overtime","dental"],pts:["Salary = fixed yearly pay. Hourly wage. Piecework = per unit made. Commission = % of sales. Market-based pay = matches what rivals pay.","Gain-sharing = bonus for beating past performance. Profit-sharing = share of company profit.","Statutory benefits = compulsory deductions (CPP, EI, workers' comp). Legally required = vacation, holiday and overtime pay. Discretionary = voluntary extras like dental.","Cafeteria-style = each employee picks benefits up to a limit. Soft benefits = work-life balance perks."]},
+{id:"12f",t:"Schedules and employment law",k:["flextime","compressed","job sharing","telecommut","pay equity","employment equity","human rights","discriminat","charter","work-life"],pts:["Flextime = choose your start and end times around core hours. Compressed workweek = full-time hours in fewer, longer days. Job sharing = two people split one job.","Pay equity = equal pay for work of equal VALUE (different jobs, similar skill and effort).","Employment equity = more hiring and promotion opportunities for designated groups: women, Indigenous peoples, persons with disabilities, visible minorities.","Human rights law bans discrimination in hiring. Reverse discrimination = majority members feel the fix is unfair to them."]}],
+13:[
+{id:"13a",t:"Unions: history and certification",k:["1872","union density","unionization rate","craft union","industrial union","psac","labour relations board","certif","decertif","collective agreement","collective bargaining","history"],pts:["Unions were illegal in Canada until 1872. Workers organized to fight unsafe conditions and unfair treatment.","Unions helped win rights all workers have now: minimum wage, vacations, workers' comp, pensions.","Certification = the labour board makes a union the official bargaining agent. Decertification = workers vote it out.","Collective agreement = the contract. Benefits: set raises and a complaint process. Downside: seniority rules can hold back talented newer workers."]},
+{id:"13b",t:"Types of shops",k:["closed shop","union shop","agency shop","open shop","rand"],pts:["Closed shop: must be a member BEFORE you're hired.","Union shop: must join AFTER you're hired.","Agency shop (Rand Formula, 1946): must pay dues but don't have to join.","Open shop: joining and paying dues are both optional."]},
+{id:"13c",t:"Settling disputes",k:["grievance","shop steward","mediation","conciliation","arbitration","mediator","arbitrator","neutral"],pts:["Grievance = formal complaint that the contract was broken. Start with the shop steward, then go up step by step, with arbitration last.","Conciliation = a GOVERNMENT-appointed person looks for solutions.","Mediation = a neutral person SUGGESTS; either side can say no.","Arbitration = a neutral person DECIDES; it's binding."]},
+{id:"13d",t:"Union and management tactics",k:["strike","picket","boycott","work-to-rule","lockout","injunction","strikebreaker","replacement","back-to-work","giveback","wildcat"],pts:["Union tactics: strikes, picketing, primary boycott (asking the public not to buy), secondary boycott (pressuring OTHER firms), work-to-rule, publicity.","Wildcat strike = no union approval.","Management tactics: lockouts, injunctions (court orders), strikebreakers (replacement workers), publicity.","Government: back-to-work legislation (a law) for essential services.","Givebacks = the union gives up something it won before, often to save jobs."]},
+{id:"13e",t:"Workplace issues",k:["executive","bullying","violence","right to refuse","right to know","hazard","unsafe","harass","ceo"],pts:["Executive compensation: critics say CEOs get huge pay even in bad years or during layoffs.","Workplace bullying = repeated hurtful behaviour (rumours, exclusion). Workplace violence = physical.","Worker rights: the right to know about hazards, to take part in safety, and to refuse unsafe work."]}],
+14:[
+{id:"14a",t:"Marketing basics and eras",k:["marketing concept","era","production era","selling era","customer orientation","service orientation","profit orientation","crm","customer relationship","find a need","helping the buyer","non-profit","marketing is"],pts:["Marketing = find a need and fill it. Today it's about helping the buyer buy.","Eras: production (make as much as possible), selling (1920s, supply > demand, push hard), marketing concept (1950s), customer relationship / market orientation, mobile / social media.","Marketing concept = customer orientation + service orientation (everyone serves customers) + profit orientation.","CRM = using what you know about each customer to build long-term loyalty. Non-profits market too."]},
+{id:"14b",t:"The 4 Ps and product testing",k:["4 p","marketing mix","intermediar","brand name","test marketing","concept testing","promotion includes","price is"],pts:["Product, Price, Place (distribution), Promotion.","Concept testing = asking if the IDEA appeals. Test marketing = selling the real product in a small market first.","Intermediaries = the middlemen (wholesalers, retailers) between producer and customer."]},
+{id:"14c",t:"Market research",k:["research","primary data","secondary data","survey","focus group","observ","define the question","implement","data analytics","big data","internet of things","census"],pts:["4 steps: define the question, collect data, analyze it, choose the best solution and implement it.","Secondary data (already exists) comes first: cheap and fast. Primary data (you collect it) is specific and current but costly.","Primary tools: surveys, personal interviews, focus groups, observation (just watching).","Big data + data analytics = finding patterns. Internet of Things = objects that collect data and talk to each other."]},
+{id:"14d",t:"Marketing environment",k:["environment","economic","competitive","technological","legal","social trend","recession","rival","over 65","population"],pts:["Scan: global, technological, sociocultural (population, values), competitive (what rivals do), economic (incomes, recessions), legal.","Aging customers = a social trend. A rival's free shipping = competitive. A recession = economic."]},
+{id:"14e",t:"Segmentation and target marketing",k:["segment","demographic","psychographic","behavioural","geographic","niche","one-to-one","mass marketing","target","positioning"],pts:["Geographic = where. Demographic = who: age, income, education (most used). Psychographic = values and lifestyle. Behavioural = how they buy: usage rate, loyalty, benefits sought.","Mass marketing = one offer for all. Niche = a small, specific group. One-to-one = custom for each customer.","Positioning = the place a brand holds in customers' minds."]},
+{id:"14f",t:"How consumers and businesses buy",k:["b2b","business-to-business","consumer market","cognitive dissonance","problem recognition","information search","reference group","situational","sociocultural","psychological","learning","perception","culture","greenwashing","hospital"],pts:["Consumer decision: problem recognition, information search, evaluate alternatives, purchase, postpurchase evaluation.","Cognitive dissonance = doubt after buying. Fix: guarantees, follow-up, free service.","Influences: psychological (perception, learning, attitude), sociocultural (culture, family, reference groups), situational (the moment), marketing mix.","B2B = buying to use in a business or resell. Fewer, larger, more rational buyers. Decided by end use, not by the product.","Greenwashing = fake or exaggerated eco claims."]}],
+15:[
+{id:"15a",t:"Products and brands",k:["total product offer","value package","product line","product mix","brand","packag","upc","rfid","differentiation","life cycle","convenience goods","shopping goods","specialty","unsought","introduction","maturity","decline"],pts:["Total product offer (value package) = everything customers judge: price, service, image, store, not just the item.","Product line = similar products. Product mix = all lines together.","Brand loyalty = sticking with it. Brand equity = what the name itself is worth.","Classes: convenience (milk), shopping (clothes), specialty (Rolex), unsought (insurance).","Life cycle: introduction, growth, maturity, decline."]},
+{id:"15b",t:"Pricing",k:["pric","skimming","penetration","loss leader","target costing","break-even","non-price","shrinkflation","image","traffic","roi"],pts:["Objectives: profit / target ROI, market share, building traffic, creating an image, social goals.","Skimming = high launch price, no competition yet. Penetration = low launch price to grab share.","Price lining = a few set price points. High-low = high prices with big sales. EDLP = steady low prices. Psychological = $9.99. Captive = cheap printer, expensive ink. Loss leader = below cost to draw shoppers.","Cost-based = cost + markup (ignores the market). Demand-oriented = price by what people will pay. Target costing = start from the price, design to the cost.","Break-even = fixed costs ÷ (price − variable cost)."]},
+{id:"15c",t:"Distribution",k:["distribution","wholesaler","retailer","broker","agent","channel","intensive","selective","exclusive","category killer","outlet","warehouse club","supply chain","brick-and-click","pop-up","direct channel"],pts:["Intermediaries: wholesalers (sell to businesses), retailers (sell to you), agents (ongoing) and brokers (one deal, no relationship).","Intensive = everywhere (gum). Selective = chosen stores (furniture). Exclusive = one per area (luxury).","Direct channel = no middlemen. Supply chain = longer than the channel: starts with raw materials.","Store types: category killers, outlets, warehouse clubs, brick-and-click, pop-ups."]},
+{id:"15d",t:"Promotion",k:["promotion","advertis","publicity","public relations","sales promotion","personal selling","imc","viral","direct marketing","sampl","coupon","sweepstakes","follow up","close","presentation","radio","television","direct mail","podcast","social commerce","trade show"],pts:["Promotion mix: advertising, personal selling, public relations, sales promotion, direct marketing.","IMC = all tools sharing one consistent message.","Advertising = paid and controlled. Publicity = free and believable but uncontrolled, and rarely repeated.","Sales promotion = short-term pushes: samples, coupons, contests. Personal selling suits a few big buyers.","Selling steps: approach, ask questions, presentation, close, follow up. Viral = people pass it on."]}],
+16:[
+{id:"16a",t:"Accounting basics",k:["bookkeep","managerial accounting","financial accounting","audit","public accountant","private accountant","tax accountant","journal","ledger","trial balance","ifrs","not-for-profit","non-profit","surplus","donor"],pts:["Bookkeeping = just recording. Accounting = recording, classifying, summarizing and interpreting.","Managerial accounting = for managers inside. Financial accounting = for outsiders (banks, investors).","Auditing = checking the statements are accurate. Public accountant = many clients. Private = one company.","Cycle: journal (first record), ledger (sorted by account), trial balance (check it balances).","Non-profits report a surplus, not a profit."]},
+{id:"16b",t:"Balance sheet",k:["balance sheet","asset","liabilit","equity","receivable","payable","intangible","tangible","retained earnings","accounting equation","liquid"],pts:["Assets = Liabilities + Owners' Equity. It must always balance.","Assets are listed by liquidity: cash first. Current = turns into cash within a year. Fixed = land, buildings, equipment. Intangible = trademarks, patents.","Accounts receivable = customers owe YOU (asset). Accounts payable = you owe suppliers (liability).","Buying a machine with cash: no change in total assets (one asset swaps for another). Buying on credit: assets and liabilities both go up.","Retained earnings = profits kept (profit − dividends)."]},
+{id:"16c",t:"Income statement",k:["income statement","revenue","cost of goods sold","gross profit","net income","operating expense","depreciation","bottom line"],pts:["Revenue − cost of goods sold = gross profit. Minus operating expenses = net income before taxes. Minus taxes = net income (the bottom line).","Operating expenses = rent, salaries, utilities, insurance.","Depreciation = spreading an asset's cost over its useful life."]},
+{id:"16d",t:"Cash flow",k:["cash flow","operating activ","investing activ","financing activ","which cash flow","haven't paid","can't pay its suppliers"],pts:["Operating = day-to-day (wages, sales). Investing = buying or selling long-term assets (a building). Financing = owners and lenders (dividends, loans, stock).","A profitable firm can still run out of cash if customers haven't paid yet."]},
+{id:"16e",t:"Ratios",k:["ratio","current ratio","acid-test","quick","debt to","leveraged","return on sales","return on equity","earnings per share","inventory turnover","compare their profitability"],pts:["Ratios let you compare firms of different sizes fairly.","Current ratio = CA ÷ CL (target above 2). Acid-test = (cash + receivables + marketable securities) ÷ CL (target above 1; leaves out inventory).","D/E = liabilities ÷ equity: below 1 conservative, 1–2 normal, above 2 highly leveraged.","ROS = net income ÷ sales. ROE = net income ÷ equity (20–25%). EPS = net income ÷ shares. Inventory turnover = COGS ÷ average inventory (4–6)."]}],
+17:[
+{id:"17a",t:"Role of finance and why firms fail",k:["financial manager","cfo","undercapitaliz","cash flow control","expense control","obtain funds","doctor","lab technician","internal auditor","fail"],pts:["Finance's two jobs: obtain funds and control their use.","Firms fail from undercapitalization (not enough money to start), poor cash flow control, and poor expense control.","Accountant = lab technician (produces the data). Financial manager = doctor (interprets it and recommends)."]},
+{id:"17b",t:"Budgets and controls",k:["budget","forecast","financial control","capital budget","cash budget","operating budget"],pts:["Capital budget = big long-term purchases. Cash budget = cash in and out (done last). Operating (master) budget = sums up all the others.","Financial control = comparing actual results with the budget and fixing the gaps."]},
+{id:"17c",t:"Short-term financing",k:["trade credit","2/10","promissory","line of credit","revolving credit","factoring","pledging","commercial paper","secured loan","unsecured","credit card","4 cs","character","capacity","conditions","short-term","shortfall"],pts:["Trade credit = buy now, pay later. It's the most used. '2/10, net 30' = 2% off if paid in 10 days, otherwise due in 30.","Line of credit = not guaranteed. Revolving credit agreement = guaranteed, for a fee.","Factoring = SELLING receivables at a discount. Pledging = using them as loan collateral.","Commercial paper = big firms' unsecured IOUs for 270 days or less.","4 Cs of credit: character (track record), capacity (ability to repay), capital (owners' money), conditions (the economy)."]},
+{id:"17d",t:"Long-term debt (bonds)",k:["bond","debenture","callable","convertible","sinking fund","maturity","coupon","term loan","junk","leverage","tax deductible"],pts:["Debt must be repaid, but interest is tax deductible and owners keep control.","Bond = an IOU: face value repaid on the maturity date, plus coupon interest. Bondholders are lenders, not owners.","Debenture = unsecured. Mortgage bond = secured. Callable = can be paid off early. Convertible = can swap for shares. Sinking fund = savings to repay.","Leverage = using borrowed money. It's favourable when the return beats the interest cost."]},
+{id:"17e",t:"Equity financing",k:["stock","preferred","common","cumulative","retained earnings","venture capital","ipo","dividend","par value","pre-emptive","ownership","never have to repay"],pts:["Equity is never repaid and dividends aren't required, but you give up ownership.","Common = votes, dividends only if declared. Preferred = dividends first, usually no vote. Cumulative = missed dividends pile up.","Retained earnings = the favourite long-term source: no new owners, no interest.","Venture capital = money for start-ups in exchange for ownership."]}],
+18:[
+{id:"18a",t:"Money and the Bank of Canada",k:["money","barter","stability","portab","divisib","durab","bank of canada","monetary","cryptocurrenc","e-money"],pts:["Bartering = trading without money.","Money must be portable, divisible, stable, durable and hard to counterfeit.","The Bank of Canada is the central bank: monetary policy and bank notes. It doesn't set income tax.","E-money = PayPal, Apple Pay. Cryptocurrency isn't widely accepted yet."]},
+{id:"18b",t:"Financial institutions",k:["chartered bank","credit union","cdic","gic","deposit","pension fund","fintech","smart card","direct payment","eft","online bank","demand deposit","time deposit"],pts:["Banks are regulated federally, credit unions provincially. Credit unions are member-owned: better rates, fewer branches.","CDIC insures deposits up to $100,000 per category. It does NOT cover stocks, ETFs or mutual funds.","GIC = guaranteed, locked in until maturity. Demand deposit = chequing. Time deposit = savings.","Direct deposit = money IN automatically. Direct payment = money OUT automatically."]},
+{id:"18c",t:"Securities markets",k:["primary market","secondary market","ipo","underwrit","investment bank","tsx","prospectus","securities commission","institutional investor","otc","new shares"],pts:["Primary market = the company sells new securities and gets the money (IPO). Secondary market = investors trade with each other, so the company gets nothing.","Investment bankers underwrite: they buy the whole issue and resell it.","Securities are regulated provincially (BC Securities Commission). A prospectus describes a new offering.","Institutional investors = pension funds, mutual funds, insurers."]},
+{id:"18d",t:"Investing strategy",k:["risk","diversif","liquidity","yield","duration","growth stock","income stock","blue-chip","penny","robo","broker","retirement","safe income"],pts:["Start by knowing your risk tolerance. Criteria: investment risk, yield, duration, liquidity, tax.","Diversification = spreading money out to lower risk.","Young with decades to wait = growth stocks. Need safe income = government bonds or income stocks. Need cash soon = liquidity.","Blue-chip = big stable dividend payers. Penny = under $2–5, very risky. Robo-advisor = automated investing."]},
+{id:"18e",t:"Funds and trading",k:["mutual fund","etf","index fund","load fund","mer","margin","short sell","shorts","bear","bull","split","market cap","capital gain","dividend yield","interest rates rise"],pts:["Mutual fund = pooled money, priced once a day. ETF = trades all day like a stock. Index fund = copies an index cheaply. Load fund = has a sales fee.","Bull = prices rising. Bear = falling.","Margin = buying with borrowed money; a price drop brings a margin call. Short selling = sell borrowed shares, hoping the price falls; losses have no limit.","Stock split = more shares at a lower price, same total value. When interest rates rise, older bond prices fall."]}]};
+
+const MATH_TOPIC={cr:"16e",at:"16e",de:"16e",ros:"16e",roe:"16e",eps:"16e",it:"16e",gp:"16c",ni:"16c",sh:"17e",be:"15b",bond:"17d",cg:"18e",split:"18e",dy:"18e",mc:"18e",mer:"18e",tc:"17c",pd:"17e",com:"12e"};
+const TOPIC={};for(const c in NOTES)for(const t of NOTES[c])TOPIC[t.id]={...t,c:+c};
+function topicFor(x){if(x.id&&x.id[0]=="m")return MATH_TOPIC[x.id.slice(1)]||null;const ts=NOTES[x.c];if(!ts)return null;const r=(x.r||"").toLowerCase(),q=(x.q||"").toLowerCase().replace(/\{n\}|\{c\}/g,"");let best=null,bs=0;for(const t of ts){let s=0;for(const k of t.k){if(r.includes(k))s+=3;if(q.includes(k))s+=1}if(s>bs){bs=s;best=t.id}}return best||ts[0].id}
+for(const b of B)b.t=topicFor(b);
+
+const MIX=[
+{c:11,t:"Intrinsic vs extrinsic reward",rows:[["intrinsic reward","the good feeling inside you from doing good work"],["extrinsic reward","something someone else gives you: pay, praise, a promotion"]],tell:"Ask: who gave it? You = intrinsic. Someone else = extrinsic."},
+{c:11,t:"Herzberg: motivators vs hygiene",rows:[["motivators","achievement, recognition, responsibility, the work itself"],["hygiene factors","pay, policies, supervision, conditions, security"]],tell:"Is it about the WORK itself (motivator) or the environment AROUND the work (hygiene)? Pay is always hygiene."},
+{c:11,t:"Which motivation theory?",rows:[["Maslow's hierarchy","needs climb from basic to self-actualization"],["Herzberg's two-factor theory","pay and conditions only stop complaints; the work motivates"],["expectancy theory","can I do it, will I be rewarded, is it worth it"],["equity theory","comparing my pay and effort with someone else's"],["reinforcement theory","rewarded behaviour is repeated"]],tell:"Comparing with a co-worker = equity. Doubting you can hit the target or that the prize is worth it = expectancy. Praise making behaviour repeat = reinforcement."},
+{c:11,t:"Enrichment vs enlargement vs rotation",rows:[["job enrichment","more responsibility and meaning"],["job enlargement","more tasks at the same level"],["job rotation","moving between different jobs"]],tell:"More SAY = enrichment. More STUFF to do = enlargement. Different PLACE = rotation."},
+{c:11,t:"Theory X vs Theory Y",rows:[["Theory X","workers are lazy and must be controlled"],["Theory Y","workers like work and can be trusted"]],tell:"Watching and pushing = X. Trusting and empowering = Y."},
+{c:11,t:"Taylor vs Hawthorne",rows:[["scientific management","timing tasks to find the one best way"],["the Hawthorne effect","working harder because you feel noticed"]],tell:"Stopwatch and rules = Taylor. Attention and feeling involved = Hawthorne (Mayo)."},
+{c:12,t:"Job description vs specification",rows:[["job description","the duties and conditions of the JOB"],["job specification","the skills and qualifications of the PERSON"]],tell:"About the work = description. About who you need = specification."},
+{c:12,t:"Vestibule vs simulation vs on-the-job",rows:[["vestibule training","real equipment set up in a classroom"],["job simulation","copies real, often dangerous conditions"],["on-the-job training","learning while actually doing the job"]],tell:"Cash registers in a training room = vestibule. Flight or crane simulator = simulation."},
+{c:12,t:"Gain-sharing vs profit-sharing",rows:[["gain-sharing","bonus for beating past performance"],["profit-sharing","bonus from a share of company profit"]],tell:"Beat last year's numbers = gain. Company made money = profit."},
+{c:12,t:"Statutory vs legally required vs discretionary",rows:[["statutory benefits","compulsory deductions: CPP, EI, workers' comp"],["legally required benefits","vacation, holiday and overtime pay"],["discretionary benefits","voluntary extras like dental or a gym"]],tell:"Deducted from your cheque by law = statutory. Paid time and overtime by law = legally required. Optional = discretionary."},
+{c:12,t:"Pay equity vs employment equity",rows:[["pay equity","equal pay for work of equal value"],["employment equity","more opportunities for designated groups"]],tell:"About PAY = pay equity. About HIRING and promotion = employment equity."},
+{c:12,t:"Flextime vs compressed week vs job sharing",rows:[["flextime","choose start and end times around core hours"],["compressed workweek","full-time hours in fewer, longer days"],["job sharing","two people split one job"]],tell:"Same hours, your choice of when = flextime. Four 10-hour days = compressed. Fewer hours each = job sharing."},
+{c:13,t:"Closed vs union vs agency vs open shop",rows:[["closed shop","must be a member before being hired"],["union shop","must join after being hired"],["agency shop","pay dues, don't have to join"],["open shop","joining and dues are both optional"]],tell:"Watch the timing and the money: before hire = closed; after hire = union; dues only = agency (Rand Formula)."},
+{c:13,t:"Mediation vs arbitration vs conciliation",rows:[["mediation","a neutral person suggests; either side can say no"],["arbitration","a neutral person decides; binding"],["conciliation","a government-appointed person looks for solutions"]],tell:"Can they say no? Yes = mediation. No = arbitration. Sent by the minister of labour = conciliation."},
+{c:13,t:"Primary vs secondary boycott",rows:[["primary boycott","asking the public not to buy from the firm in the dispute"],["secondary boycott","pressuring OTHER companies to stop dealing with the firm"]],tell:"Who is being asked? The public about the firm itself = primary. A third company = secondary."},
+{c:13,t:"Strike vs lockout vs work-to-rule",rows:[["strike","workers stop working"],["lockout","management shuts workers out"],["work-to-rule","workers stay but follow every rule to slow down"]],tell:"Who closed the door? Workers = strike. Management = lockout. Still at work = work-to-rule."},
+{c:13,t:"Injunction vs back-to-work law",rows:[["injunction","a court order limiting an action"],["back-to-work legislation","a law passed by government ending a strike"]],tell:"Court = injunction. Parliament or legislature = back-to-work law."},
+{c:13,t:"Certification vs decertification",rows:[["certification","the labour board makes the union official"],["decertification","workers vote to remove the union"]],tell:"Union coming in = certification. Union going out = decertification."},
+{c:14,t:"Primary vs secondary data",rows:[["primary data","new data you collect yourself"],["secondary data","data that already exists"]],tell:"Nobody has the answer yet = primary. A report or records already have it = secondary (and check it first)."},
+{c:14,t:"Concept testing vs test marketing",rows:[["concept testing","asking if a product IDEA appeals"],["test marketing","selling the real product in a small market"]],tell:"Just an idea = concept test. Real product on real shelves = test market."},
+{c:14,t:"Segmentation types",rows:[["demographic segmentation","age, income, education, family"],["psychographic segmentation","values, lifestyle, personality"],["behavioural segmentation","usage rate, loyalty, benefits sought"],["geographic segmentation","location"]],tell:"WHO they are = demographic. What they VALUE = psychographic. How they BUY or USE = behavioural. WHERE = geographic."},
+{c:14,t:"Mass vs niche vs one-to-one",rows:[["mass marketing","one offer for everyone"],["niche marketing","a small, specific, loyal group"],["one-to-one marketing","a custom product for each customer"]],tell:"Everyone = mass. A small group = niche. One person = one-to-one."},
+{c:14,t:"Buying influences",rows:[["psychological influence","perception, learning, attitude, motivation"],["sociocultural influence","culture, family, friends, reference groups"],["situational influence","the moment: weather, surroundings, timing"]],tell:"Inside your head = psychological. Other people = sociocultural. What's happening right now = situational."},
+{c:14,t:"Green marketing vs greenwashing",rows:[["green marketing","products that really are better for the environment"],["greenwashing","eco claims with no real change"]],tell:"Real change = green marketing. Just a label = greenwashing."},
+{c:15,t:"Product line vs product mix",rows:[["product line","a group of similar products"],["product mix","all the lines a company sells"]],tell:"Flavours of one chip = line. Chips + pop + pizza = mix."},
+{c:15,t:"Brand loyalty vs awareness vs equity",rows:[["brand loyalty","sticking with a brand over rivals"],["brand awareness","how quickly people recognize it"],["brand equity","the money value of the name itself"]],tell:"Won't switch = loyalty. Recognizes it = awareness. Worth $50M = equity."},
+{c:15,t:"Skimming vs penetration",rows:[["skimming","high launch price while there's no competition"],["penetration","low launch price to grab market share"]],tell:"Start high = skim. Start low = penetrate."},
+{c:15,t:"Pricing tactics",rows:[["price lining","a few set price points"],["high-low pricing","high regular prices with big sales"],["psychological pricing","prices like $9.99 that feel lower"],["captive pricing","cheap main item, expensive required extras"],["loss leader","priced below cost to draw shoppers"]],tell:"Good/better/best tiers = lining. Cheap console, pricey games = captive. Cheap eggs to get you in = loss leader (not price leadership)."},
+{c:15,t:"Intensive vs selective vs exclusive",rows:[["intensive distribution","sold everywhere possible"],["selective distribution","a chosen group of stores"],["exclusive distribution","one store per area"]],tell:"Gum = intensive. Furniture or appliances = selective. Luxury watches or cars = exclusive."},
+{c:15,t:"Wholesaler vs retailer vs broker",rows:[["wholesaler","sells to businesses and organizations"],["retailer","sells to the final consumer"],["broker","brings buyers and sellers together, no ongoing relationship"]],tell:"Selling to schools and hospitals = wholesaler. Selling to you = retailer. One deal at a time = broker."},
+{c:15,t:"Advertising vs publicity vs sales promotion",rows:[["advertising","paid, controlled, identified sponsor"],["publicity","free media coverage you can't control"],["sales promotion","short-term push: samples, coupons, contests"]],tell:"Paid = advertising. News story = publicity. Free samples today = sales promotion."},
+{c:16,t:"Bookkeeping vs accounting vs auditing",rows:[["bookkeeping","just recording transactions"],["managerial accounting","info for managers inside"],["financial accounting","info for outsiders like banks"],["auditing","checking that statements are accurate"]],tell:"Typing it in = bookkeeping. Deciding which store to close = managerial. The bank wants statements = financial."},
+{c:16,t:"Public vs private accountant",rows:[["public accountant","serves many clients for a fee"],["private accountant","works for one organization"]],tell:"Many clients = public. One employer = private."},
+{c:16,t:"Receivable vs payable",rows:[["accounts receivable","money customers owe you (an asset)"],["accounts payable","money you owe suppliers (a liability)"]],tell:"Coming IN to you = receivable. Going OUT from you = payable."},
+{c:16,t:"Current vs acid-test ratio",rows:[["current ratio","current assets ÷ current liabilities"],["acid-test ratio","leaves out inventory; stricter"]],tell:"Lots of inventory but little cash? Only the acid-test shows the problem."},
+{c:16,t:"Cash flow sections",rows:[["operating activities","day-to-day: wages, sales, suppliers"],["investing activities","buying or selling long-term assets"],["financing activities","owners and lenders: dividends, loans, stock"]],tell:"A building = investing. Dividends or a loan = financing. Wages = operating."},
+{c:17,t:"Line of credit vs revolving credit",rows:[["line of credit","a set amount the bank will lend; not guaranteed"],["revolving credit agreement","a guaranteed line of credit, for a fee"]],tell:"Paid a fee so the bank MUST lend = revolving credit."},
+{c:17,t:"Factoring vs pledging",rows:[["factoring","SELLING receivables at a discount"],["pledging","using receivables as collateral for a loan"]],tell:"Sold = factoring. Borrowed against = pledging."},
+{c:17,t:"Short-term money sources",rows:[["trade credit","buy now, pay the supplier later"],["commercial paper","big firms' unsecured IOUs, 270 days or less"],["line of credit","short-term bank borrowing up to a limit"]],tell:"From a supplier = trade credit. A huge corporation for 60 days = commercial paper."},
+{c:17,t:"The 4 Cs of credit",rows:[["character","reputation and track record"],["capacity","ability to repay"],["capital","owners' money in the business"],["conditions","outside factors like the economy"]],tell:"References = character. Can cash flow cover payments = capacity. Industry slowing = conditions."},
+{c:17,t:"Debt vs equity",rows:[["debt financing","borrowing; repaid with tax-deductible interest"],["equity financing","selling ownership; never repaid"]],tell:"Must repay, keep control = debt. Never repay, give up ownership = equity."},
+{c:17,t:"Bond features",rows:[["debenture","unsecured bond"],["callable bond","can be paid off early"],["convertible bond","can be exchanged for shares"],["sinking fund","money set aside to repay bonds"]],tell:"Rates dropped and they want to refinance = callable. No collateral = debenture."},
+{c:17,t:"Common vs preferred stock",rows:[["common stock","votes; paid after preferred"],["preferred stock","dividends first, usually no vote"],["cumulative preferred","missed dividends pile up"]],tell:"Paid first, no vote = preferred. Missed dividends owed later = cumulative."},
+{c:18,t:"Direct deposit vs direct payment",rows:[["direct deposit","money automatically INTO your account"],["direct payment","money automatically OUT of your account"]],tell:"Paycheque = deposit. Gym fee = payment."},
+{c:18,t:"Primary vs secondary market",rows:[["primary market","the company sells new shares and gets the money"],["secondary market","investors trade; the company gets nothing"]],tell:"Buying from the company (IPO) = primary. Buying from another investor on the TSX = secondary."},
+{c:18,t:"Bull vs bear",rows:[["bull market","prices rising"],["bear market","prices falling"]],tell:"A bull thrusts its horns up. A bear swipes its paws down."},
+{c:18,t:"Margin vs short selling",rows:[["buying on margin","buying with borrowed money; a drop brings a margin call"],["short selling","selling borrowed shares, hoping the price falls"]],tell:"Borrow MONEY to buy = margin. Borrow SHARES to sell = short."},
+{c:18,t:"Mutual fund vs ETF vs index fund",rows:[["mutual fund","pooled investments priced once a day"],["ETF","trades all day like a stock"],["index fund","copies a market index at low cost"]],tell:"Trade any time in the day = ETF. Match the TSX cheaply = index fund."},
+{c:18,t:"Standards of money",rows:[["stability","keeps its value"],["portability","easy to carry"],["divisibility","can be split into smaller units"],["durability","lasts a long time"]],tell:"Value crashing = stability. Coins and bills of different sizes = divisibility. Polymer notes last longer = durability."}];
+
+const FORM=[
+{c:16,n:"Accounting equation",f:"Assets = Liabilities + Owners' equity",m:"Every transaction keeps this balanced. Buying a machine with cash: one asset up, one down, total unchanged.",g:null},
+{c:16,n:"Gross profit",f:"Revenue − Cost of goods sold",m:"Profit before operating expenses.",g:"gp"},
+{c:16,n:"Net income (before taxes)",f:"Gross profit − Operating expenses",m:"Then subtract taxes for net income, the bottom line.",g:"ni"},
+{c:16,n:"Current ratio",f:"Current assets ÷ Current liabilities",m:"Can the firm pay short-term debts? Target above 2.",g:"cr"},
+{c:16,n:"Acid-test (quick) ratio",f:"(Cash + Receivables + Marketable securities) ÷ Current liabilities",m:"Stricter: leaves out inventory. Target above 1.",g:"at"},
+{c:16,n:"Debt to owners' equity",f:"Total liabilities ÷ Owners' equity",m:"Below 1 conservative, 1–2 normal, above 2 highly leveraged.",g:"de"},
+{c:16,n:"Return on sales",f:"Net income ÷ Net sales",m:"Cents of profit per dollar of sales.",g:"ros"},
+{c:16,n:"Return on equity",f:"Net income ÷ Owners' equity",m:"Profit per dollar shareholders invested. Prof: about 20–25%.",g:"roe"},
+{c:16,n:"Earnings per share",f:"Net income ÷ Common shares outstanding",m:"Rising EPS is good news for investors.",g:"eps"},
+{c:16,n:"Inventory turnover",f:"Cost of goods sold ÷ Average inventory",m:"How fast inventory sells. Prof: about 4–6 times a year.",g:"it"},
+{c:15,n:"Break-even point",f:"Fixed costs ÷ (Price − Variable cost per unit)",m:"Units needed to cover all costs. Sell more than this = profit.",g:"be"},
+{c:17,n:"Shares outstanding",f:"Common stock value ÷ Par value",m:"E.g., $400,000 ÷ $4 = 100,000 shares.",g:"sh"},
+{c:17,n:"Trade credit discount",f:"2/10, net 30 → pay within 10 days, get 2% off",m:"Skipping it costs 2% just to wait 20 more days.",g:"tc"},
+{c:17,n:"Bond interest",f:"Face value × Coupon rate",m:"Usually paid in two instalments a year.",g:"bond"},
+{c:17,n:"Preferred dividend",f:"Par value × Dividend rate",m:"Paid before common shareholders get anything.",g:"pd"},
+{c:12,n:"Commission",f:"Sales × Commission rate",m:"Pay that rises with sales.",g:"com"},
+{c:18,n:"Capital gain",f:"(Selling price − Buying price) × Shares",m:"Profit from selling an investment.",g:"cg"},
+{c:18,n:"Dividend yield",f:"Annual dividend ÷ Share price",m:"The yearly return from dividends.",g:"dy"},
+{c:18,n:"Stock split",f:"Shares × k, price ÷ k",m:"Total value stays the same.",g:"split"},
+{c:18,n:"Market capitalization",f:"Share price × Shares outstanding",m:"The total market value of the company.",g:"mc"},
+{c:18,n:"Mutual fund cost (MER)",f:"Amount invested × MER",m:"The yearly cost of running the fund.",g:"mer"}];
+
+/* flashcard deck */
+const DECK=[];{const seen=new Set();const add=(c,t,d)=>{const k=t.toLowerCase();if(seen.has(k)||!d)return;seen.add(k);DECK.push({c,t,d})};
+ for(const m of MIX)for(const [t,d] of m.rows)add(m.c,t,d);
+ for(const c in G)for(const [t,d] of G[c])add(+c,t,d);
+ const rc={};for(const b of B){const k=(b.r||"").toLowerCase().replace(/^(a|an|the) /,"");if(!rc[k])rc[k]=b.c}
+ const skip=new Set(["social","operating","investing","financing","capital","character","capacity","conditions","cash","close","approach","presentation","follow-up","legal","economic","competitive","technological","learning","perception","culture"]);for(const k in DEF0){if(rc[k]&&!skip.has(k))add(rc[k],k,DEF0[k])}}
+
 /* ---------- UI ---------- */
 const el=id=>document.getElementById(id);
 let style="mix";let sel=new Set(Object.keys(CH).map(Number)),len=20,round=[],idx=0,res=[],answered=false;
@@ -2043,39 +2272,158 @@ function lens(){el("lens").innerHTML="";for(const n of [10,20,30,50,100]){const 
 function styles(){el("styles").innerHTML="";for(const [k,t] of [["mix","Mixed"],["scen","Scenarios only"]]){const b=document.createElement("button");b.className="seg";b.textContent=t;b.setAttribute("aria-pressed",style==k);b.onclick=()=>{style=k;styles()};el("styles").appendChild(b)}
  const nS=B.filter(x=>x.s).length;el("styleNote").textContent=style=="scen"?`Every question is a real-world situation ("${pick(NAMES)} at ${pick(COS)}...") where you pick the concept, like the actual exam. ${nS} scenarios with no giveaway words, plus number problems.`:"A mix of scenarios, definitions, steps and number problems."}
 el("allOn").onclick=()=>{sel=new Set(Object.keys(CH).map(Number));chips()};el("allOff").onclick=()=>{sel.clear();chips()};
-function show(v){for(const s of ["setup","quiz","results"])el(s).style.display=s==v?"block":"none";window.scrollTo({top:0})}
-function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;round=build(chs,len,onlyMiss);if(!round.length)return;idx=0;res=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);show("quiz");track();render()}
+function show(v){go(v)}
+function begin(onlyMiss){const chs=[...sel];if(!chs.length)return;startRound(build(chs,len,onlyMiss))}
 el("start").onclick=()=>begin(false);el("missBtn").onclick=()=>begin(true);
 let t0=0,tick=null;const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function clock(){if(!t0)return;const s=Math.round((Date.now()-t0)/1000),n=round.length;el("count").textContent=`${idx+1} of ${n} · ${mmss(s)}`+(n>=100?` / ${n}:00`:"")}
-function track(){el("track").className="track"+(round.length>30?" dense":"");el("track").innerHTML=round.map((_,i)=>`<span class="stn ${res[i]===true?"ok":res[i]===false?"bad":""} ${i==idx?"now":""}"></span>`).join("")}
+function track(){el("track").className="track"+(round.length>30?" dense":"");el("track").innerHTML=round.map((_,i)=>`<span class="stn ${res[i]===true?(lucky[i]?"luck":"ok"):res[i]===false?"bad":""} ${i==idx?"now":""}"></span>`).join("")}
 function render(){const x=round[idx];answered=false;el("card").style.setProperty("--c",CH[x.c][1]);el("tag").textContent=`Ch. ${x.c} · ${CH[x.c][0]}`;clock();
  el("qtext").textContent=x.q;el("plain").textContent=x.p||"Read it slowly: who is doing what, and which term names it?";el("plain").style.display="none";el("plainBtn").style.display="inline-block";
  el("opts").innerHTML="";x.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="k"></span><span></span>';b.firstChild.textContent=i+1;b.lastChild.textContent=o;b.onclick=()=>choose(i);el("opts").appendChild(b)});
- el("fb").style.display="none";el("nextRow").style.display="none";track()}
+ el("fb").style.display="none";el("nextRow").style.display="none";
+ cf=null;el("sureRow").style.display=conf?"flex":"none";el("sureBtn").setAttribute("aria-pressed",false);el("guessBtn").setAttribute("aria-pressed",false);if(conf)for(const b of el("opts").children)b.disabled=true;
+ const loud=mode=="loud";el("opts").style.display=loud?"none":"grid";el("loud").style.display=loud?"block":"none";el("revealBtn").disabled=loud&&conf;el("selfRow").style.display="none";track()}
 el("plainBtn").onclick=()=>{el("plain").style.display="block";el("plainBtn").style.display="none"};
 function whyRows(x,pick,ok){const rows=[];if(x.e)rows.push(["Why",x.e]);
  if(!ok&&pick){const d=defOf(pick);if(d)rows.push(["Your pick","\u201c"+pick+"\u201d means "+d+". That isn't what this question describes."])}
  const dr=defOf(x.r);if(dr&&!(x.e||"").toLowerCase().includes(dr.toLowerCase().slice(0,22)))rows.push(["Remember","\u201c"+x.r+"\u201d = "+dr+"."]);
  return rows}
 function whyBox(x,pick,ok){const d=document.createElement("div");d.className="why";for(const [k,v] of whyRows(x,pick,ok)){const p=document.createElement("p"),s=document.createElement("span");s.className="k";s.textContent=k;p.appendChild(s);const t=document.createElement("span");t.textContent=v;p.appendChild(t);d.appendChild(p)}return d}
-function choose(i){if(answered)return;answered=true;const x=round[idx],ok=i==x.ans;res[idx]=ok;
- const bs=[...el("opts").children];bs.forEach((b,j)=>{b.disabled=true;if(j==x.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")});
+function choose(i,self){if(answered)return;if(conf&&!cf&&!self)return;answered=true;const x=round[idx],ok=i==x.ans,luck=ok&&conf&&cf=="guess";res[idx]=ok;lucky[idx]=luck;
+ if(i>=0&&!self){const bs=[...el("opts").children];bs.forEach((b,j)=>{b.disabled=true;if(j==x.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")})}
+ el("sureRow").style.display="none";
  const key=x.id[0]=="g"?"g"+x.c:x.id;S.seen[x.id]=(S.seen[x.id]||0)+1;
- if(ok){S.miss=S.miss.filter(m=>m!==key)}else if(!S.miss.includes(key))S.miss.push(key);save();
- el("fb").innerHTML="<b></b>";el("fb").firstChild.textContent=ok?"Correct.":"Not quite. Answer: "+x.r;el("fb").firstChild.style.color=ok?"var(--ok)":"var(--bad)";el("fb").appendChild(whyBox(x,x.opts[i],ok));el("fb").style.display="block";
- el("next").textContent=idx==round.length-1?"See results":"Next";el("nextRow").style.display="flex";el("next").focus();x.pick=x.opts[i];track()}
+ const tp=x.t||topicFor(x);if(tp){const st=S.tp[tp]||[0,0];S.tp[tp]=[st[0]+(ok&&!luck?1:0),st[1]+1]}
+ if(ok&&!luck){S.miss=S.miss.filter(m=>m!==key)}else if(!S.miss.includes(key)&&x.id[0]!="x")S.miss.push(key);save();
+ x.pick=i>=0?x.opts[i]:(self?"(said it out loud)":null);
+ const head=self?(ok?"You got it.":"Marked as missed. It's on your review list."):ok?(luck?"Correct, but you guessed. It's on your review list so you can lock it in.":"Correct."):"Not quite. Answer: "+x.r+(cf=="sure"?" You were sure, so this is a trap worth remembering.":"");
+ el("fb").innerHTML="<b></b>";el("fb").firstChild.textContent=head;el("fb").firstChild.style.color=ok?(luck?"#b08800":"var(--ok)"):"var(--bad)";el("fb").appendChild(whyBox(x,self?null:x.pick,ok||self));el("fb").style.display="block";
+ el("next").textContent=idx==round.length-1?"See results":"Next";el("nextRow").style.display="flex";el("next").focus();track()}
 el("next").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};
 el("quit").onclick=()=>{round=round.slice(0,idx+(answered?1:0));if(!round.length){show("setup");chips();return}finish()};
-function finish(){clearInterval(tick);const secs=Math.round((Date.now()-t0)/1000);const n=round.length,c=res.filter(Boolean).length;el("score").textContent=Math.round(c/n*100)+"%";el("sumline").textContent=`${c} of ${n} correct in ${mmss(secs)}`+(n>=100?` (exam pace is 100:00 for 100 questions; you ${secs<=6000?"finished in time":"went over"}).`:".")+" Every new round builds a different set.";
+function finish(){clearInterval(tick);const secs=Math.round((Date.now()-t0)/1000);const n=round.length,c=res.filter(Boolean).length;el("score").textContent=Math.round(c/n*100)+"%";el("sumline").textContent=`${c} of ${n} correct in ${mmss(secs)}`+(n>=100?` (exam pace is 100:00 for 100 questions; you ${secs<=6000?"finished in time":"went over"}).`:".")+(lucky.filter(Boolean).length?` ${lucky.filter(Boolean).length} of those were guesses.`:"")+" Every new round builds a different set.";
  const by={};round.forEach((x,i)=>{by[x.c]=by[x.c]||[0,0];by[x.c][1]++;if(res[i])by[x.c][0]++});
  el("bars").innerHTML="";for(const k of Object.keys(by)){const [a,t]=by[k],p=Math.round(a/t*100);const r=document.createElement("div");r.className="bar";r.style.setProperty("--c",CH[k][1]);r.innerHTML='<span></span><i><span></span></i><em></em>';r.firstChild.textContent=`Ch. ${k} (${a}/${t})`;r.children[1].firstChild.style.width=p+"%";r.lastChild.textContent=p+"%";el("bars").appendChild(r)}
- const ms=round.filter((_,i)=>!res[i]);el("missHead").style.display=ms.length?"block":"none";el("retryMiss").disabled=!S.miss.length;el("missList").innerHTML="";
- for(const x of ms){const d=document.createElement("div");d.className="miss";d.style.setProperty("--c",CH[x.c][1]);d.innerHTML='<p><b></b></p><p class="y"></p><p class="a"></p>';d.children[0].firstChild.textContent=x.q;d.children[1].textContent="You picked: "+(x.pick||"(skipped)");d.children[2].textContent="Answer: "+x.r;d.appendChild(whyBox(x,x.pick,false));el("missList").appendChild(d)}
+ const ms=round.filter((_,i)=>!res[i]||lucky[i]);el("missHead").style.display=ms.length?"block":"none";el("retryMiss").disabled=!S.miss.length;el("missList").innerHTML="";
+ for(const x of ms){const d=document.createElement("div");d.className="miss";d.style.setProperty("--c",CH[x.c][1]);d.innerHTML='<p><b></b></p><p class="y"></p><p class="a"></p>';d.children[0].firstChild.textContent=x.q;d.children[1].textContent=(x.pick&&x.pick==x.r?"You guessed: ":"You picked: ")+(x.pick||"(skipped)");d.children[2].textContent="Answer: "+x.r;d.appendChild(whyBox(x,x.pick,false));el("missList").appendChild(d)}
  show("results")}
 el("again").onclick=()=>begin(false);el("retryMiss").onclick=()=>begin(true);el("toSetup").onclick=()=>{show("setup");chips()};
-document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block")return;if(/^[1-4]$/.test(e.key)&&!answered){choose(+e.key-1)}else if((e.key=="p"||e.key=="P")&&!answered){el("plainBtn").click()}else if(e.key=="Enter"&&answered&&document.activeElement.id!="quit"){e.preventDefault();el("next").click()}});
-chips();lens();styles();
+document.addEventListener("keydown",e=>{if(el("cards").style.display=="block"&&el("cPlay").style.display=="block"){if(e.key==" "&&el("cFlipRow").style.display!="none"){e.preventDefault();cardFlip()}else if(el("cRateRow").style.display!="none"){if(e.key=="1")cardRate(false);else if(e.key=="2")cardRate(true)}return}
+ if(el("quiz").style.display!="block")return;const k=e.key.toLowerCase();if(!answered&&conf&&(k=="s"||k=="g")){setConf(k=="s"?"sure":"guess");return}
+ if(mode=="loud"&&!answered){if(k=="r"&&!el("revealBtn").disabled&&el("loud").style.display!="none")el("revealBtn").click();else if(el("selfRow").style.display=="flex"){if(k=="y")el("gotIt").click();else if(k=="n")el("missedIt").click()}return}
+ if(/^[1-4]$/.test(e.key)&&!answered&&mode=="pick"){choose(+e.key-1)}else if((e.key=="p"||e.key=="P")&&!answered){el("plainBtn").click()}else if(e.key=="Enter"&&answered&&document.activeElement.id!="quit"){e.preventDefault();el("next").click()}});
+/* ---------- STUDY UI ---------- */
+S.tp=S.tp||{};S.fc=S.fc||{};
+let mode="pick",conf=false,cf=null,lucky=[];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const VIEWS=["setup","quiz","results","learn","mix","ratios","cards","prog"];
+function go(v){for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
+ for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
+ if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();window.scrollTo({top:0})}
+for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
+function startRound(r){if(!r.length)return;round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
+
+/* custom pools */
+function poolRound(items,mathKeys,n){const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const out=[],seen=new Set();
+ const add=x=>{if(!x)return;const k=norm(x.q);if(seen.has(k))return;seen.add(k);out.push(x)};
+ const hand=shuf(items).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0));
+ const ms=shuf(M.filter(m=>mathKeys.includes(m[1])));const nMath=Math.min(ms.length,Math.max(mathKeys.length?1:0,Math.round(n*(items.length?.15:1))));
+ for(const m of ms.slice(0,nMath))add(genMath(m));for(const h of hand){if(out.length>=n)break;add(h)}
+ let g=0;while(out.length<n&&ms.length&&g++<60)add(genMath(pick(ms)));
+ return shuf(out).slice(0,n).map(materialize)}
+const topicItems=ids=>B.filter(b=>ids.includes(b.t));
+const topicMath=ids=>Object.keys(MATH_TOPIC).filter(k=>ids.includes(MATH_TOPIC[k]));
+function quizTopics(ids,n){startRound(poolRound(topicItems(ids),topicMath(ids),n))}
+function quizChapter(c,n,scenOnly){startRound(poolRound(B.filter(b=>b.c==c&&(!scenOnly||b.s)),M.filter(m=>m[0]==c).map(m=>m[1]),n))}
+const tpStat=id=>S.tp[id]||[0,0];
+const statTxt=id=>{const [a,t]=tpStat(id);return t?`You: ${a}/${t} right (${Math.round(a/t*100)}%)`:"Not tried yet"};
+
+/* LEARN */
+let lc=11;
+function chRow(box,cur,on){box.innerHTML="";for(const c of Object.keys(CH).map(Number)){const b=document.createElement("button");b.style.setProperty("--c",CH[c][1]);b.textContent="Ch. "+c;b.title=CH[c][0];b.setAttribute("aria-pressed",cur(c));b.onclick=()=>on(c);box.appendChild(b)}}
+function learn(){chRow(el("lChips"),c=>c==lc,c=>{lc=c;learn()});const box=el("lBody");box.innerHTML="";
+ const h=document.createElement("h2");h.textContent=`Ch. ${lc}: ${CH[lc][0]}`;box.appendChild(h);
+ for(const t of NOTES[lc]){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[lc][1]);
+  d.innerHTML='<h3></h3><ul></ul><div class="tools"><button class="small pri">Quiz me on this (10)</button><span class="stat"></span></div>';
+  d.querySelector("h3").textContent=t.t;for(const p of t.pts){const li=document.createElement("li");li.textContent=p;d.querySelector("ul").appendChild(li)}
+  d.querySelector("button").onclick=()=>quizTopics([t.id],10);d.querySelector(".stat").textContent=statTxt(t.id);box.appendChild(d)}
+ const mx=MIX.filter(m=>m.c==lc);if(mx.length){const h2=document.createElement("h2");h2.textContent="Don't mix these up";box.appendChild(h2);for(const m of mx)box.appendChild(mixCard(m))}
+ const fs=FORM.filter(f=>f.c==lc);if(fs.length){const h3=document.createElement("h2");h3.textContent="Formulas";box.appendChild(h3);for(const f of fs)box.appendChild(formCard(f))}
+ const r=document.createElement("div");r.className="row";r.style.marginTop="22px";r.innerHTML='<button class="go">Quiz me on Ch. '+lc+' (20)</button><button class="ghost">Scenarios only, Ch. '+lc+' (20)</button>';
+ r.children[0].onclick=()=>quizChapter(lc,20,false);r.children[1].onclick=()=>quizChapter(lc,20,true);box.appendChild(r)}
+
+/* MIX-UPS */
+const mixSel=new Set(Object.keys(CH).map(Number));
+function mixCard(m){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[m.c][1]);
+ d.innerHTML='<h3></h3><table class="mx"></table><div class="tell"><b>How to tell</b><span></span></div><div class="tools"><button class="small pri">Drill this group</button></div>';
+ d.querySelector("h3").textContent=m.t;for(const [t,x] of m.rows){const tr=document.createElement("tr");tr.innerHTML="<td></td><td></td>";tr.children[0].textContent=cap(t);tr.children[1].textContent=x;d.querySelector("table").appendChild(tr)}
+ d.querySelector(".tell span").textContent=m.tell;d.querySelector("button").onclick=()=>startRound(mixRound([m],10));return d}
+function mixView(){chRow(el("mChips"),c=>mixSel.has(c),c=>{mixSel.has(c)?mixSel.delete(c):mixSel.add(c);mixView()});
+ const box=el("mBody");box.innerHTML="";for(const m of MIX.filter(m=>mixSel.has(m.c)))box.appendChild(mixCard(m))}
+const nk=s=>s.toLowerCase().replace(/^(a|an|the)\s+/,"").replace(/\s+(theory|management)$/,"").replace(/s$/,"");
+function mixRound(groups,n){const items=[],gen=[];
+ for(const m of groups){const terms=new Set(m.rows.map(r=>nk(r[0])));
+  const hit=v=>{const r=nk(v);for(const t of terms)if(t==r||t.startsWith(r+" ")||r.startsWith(t+" "))return true;return false};
+  for(const b of B){if(b.c!=m.c)continue;if(hit(b.r)&&b.w.some(hit))items.push(b)}
+  m.rows.forEach(([t,d],i)=>{const others=m.rows.filter(x=>x[0]!==t).map(x=>x[0]);const pad=shuf(MIX.filter(o=>o.c==m.c&&o!==m).flatMap(o=>o.rows.map(r=>r[0])));const w=[...others,...pad].filter((x,j,a)=>a.indexOf(x)==j).slice(0,3);
+   gen.push({id:"x"+MIX.indexOf(m)+"_"+i,c:m.c,q:`Which one is this: ${d}?`,p:"Use the 'how to tell' test for this group.",r:t,w,e:m.tell})})}
+ const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const seen=new Set(),out=[];
+ for(const x of [...shuf(items),...shuf(gen)]){if(out.length>=n)break;const k=norm(x.q);if(seen.has(k))continue;seen.add(k);out.push(x)}
+ return shuf(out).map(materialize)}
+el("mixDrill").onclick=()=>startRound(mixRound(MIX.filter(m=>mixSel.has(m.c)),20));
+
+/* RATIOS */
+function formCard(f){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[f.c][1]);
+ d.innerHTML='<h3></h3><div class="fbox"><code></code></div><p class="stat" style="margin:8px 0"></p>';d.querySelector("h3").textContent=f.n;d.querySelector("code").textContent=f.f;d.querySelector(".stat").textContent=f.m;
+ if(f.g){const m=M.find(x=>x[1]==f.g);const ex=document.createElement("div");ex.className="fbox";const p=document.createElement("p");p.style.margin="0";const a=document.createElement("div");a.className="ans";
+  const t=document.createElement("div");t.className="tools";t.style.marginTop="8px";t.innerHTML='<button class="small pri">Show answer</button><button class="small">New numbers</button>';
+  const fill=()=>{const x=materialize(genMath(m));p.textContent="Try it: "+x.q;a.textContent="";const b=document.createElement("b");b.textContent=x.r;a.appendChild(b);a.appendChild(document.createTextNode(" · "+x.e));a.style.display="none";t.children[0].style.display="inline-block"};
+  t.children[0].onclick=()=>{a.style.display="block";t.children[0].style.display="none"};t.children[1].onclick=fill;fill();ex.append(p,a,t);d.appendChild(ex)}
+ return d}
+function ratios(){const box=el("rBody");box.innerHTML="";for(const c of [16,15,17,18,12]){const fs=FORM.filter(f=>f.c==c);if(!fs.length)continue;const h=document.createElement("h2");h.textContent=`Ch. ${c}: ${CH[c][0]}`;box.appendChild(h);for(const f of fs)box.appendChild(formCard(f))}}
+el("mathDrill").onclick=()=>startRound(poolRound([],M.map(m=>m[1]),20));
+
+/* FLASHCARDS */
+const fcSel=new Set(Object.keys(CH).map(Number));let fcDir="def",fq=[],fcur=null,fstats={n:0,again:0},fcSeen=new Set();
+function cardSetup(){el("cSetup").style.display="block";el("cPlay").style.display="none";el("cDone").style.display="none";
+ chRow(el("cChips"),c=>fcSel.has(c),c=>{fcSel.has(c)?fcSel.delete(c):fcSel.add(c);cardSetup()});
+ el("cDir").innerHTML="";for(const [k,t] of [["def","Meaning (you name the term)"],["term","Term (you explain it)"]]){const b=document.createElement("button");b.className="seg";b.textContent=t;b.setAttribute("aria-pressed",fcDir==k);b.onclick=()=>{fcDir=k;cardSetup()};el("cDir").appendChild(b)}
+ const deck=DECK.filter(d=>fcSel.has(d.c)),known=deck.filter(d=>(S.fc[d.t]||0)>=3).length;el("cInfo").textContent=`${deck.length} cards · ${known} you know well`;el("cStart").disabled=!deck.length}
+function cardStart(){const deck=shuf(DECK.filter(d=>fcSel.has(d.c))).sort((a,b)=>(S.fc[a.t]||0)-(S.fc[b.t]||0));fq=deck.slice(0,20);fstats={n:fq.length,again:0};fcSeen=new Set();
+ el("cSetup").style.display="none";el("cDone").style.display="none";el("cPlay").style.display="block";cardShow()}
+function cardShow(){if(!fq.length){cardDone();return}fcur=fq[0];el("fc").style.setProperty("--c",CH[fcur.c][1]);el("cTag").textContent=`Ch. ${fcur.c} · ${CH[fcur.c][0]}`;el("cCount").textContent=`${fq.length} card${fq.length>1?"s":""} left`;
+ const front=fcDir=="def"?cap(fcur.d):cap(fcur.t),back=fcDir=="def"?cap(fcur.t):cap(fcur.d);el("cLbl").textContent=fcDir=="def"?"Say the term out loud":"Explain it out loud";
+ el("cFace").textContent=front;el("cBack").textContent=back;el("cBack").style.display="none";el("cFlipRow").style.display="flex";el("cRateRow").style.display="none";el("cFlip").focus()}
+function cardFlip(){el("cBack").style.display="block";el("cFlipRow").style.display="none";el("cRateRow").style.display="flex";el("cGot").focus()}
+function cardRate(ok){const c=fq.shift();fcSeen.add(c.t);if(ok){S.fc[c.t]=Math.min(5,(S.fc[c.t]||0)+1)}else{fstats.again++;S.fc[c.t]=0;fq.splice(Math.min(3,fq.length),0,c)}save();cardShow()}
+function cardDone(){el("cPlay").style.display="none";el("cDone").style.display="block";el("cScore").textContent=`${fstats.n} cards done`;el("cSum").textContent=fstats.again?`You hit "Again" ${fstats.again} time${fstats.again>1?"s":""}. Those cards will come up first next time.`:"No misses. Nice."}
+el("cStart").onclick=cardStart;el("cFlip").onclick=cardFlip;el("cAgain").onclick=()=>cardRate(false);el("cGot").onclick=()=>cardRate(true);el("cEnd").onclick=cardDone;el("cMore").onclick=cardStart;el("cBack2").onclick=cardSetup;
+
+/* PROGRESS / WEAK SPOTS */
+function weakIds(){const tried=Object.keys(TOPIC).filter(id=>tpStat(id)[1]>=2).map(id=>({id,a:tpStat(id)[0]/tpStat(id)[1]})).sort((x,y)=>x.a-y.a);return tried.filter(x=>x.a<0.8).slice(0,4).map(x=>x.id)}
+function weakRound(){const ids=weakIds();const miss=S.miss.filter(id=>id[0]=="h").map(id=>B.find(b=>b.id==id)).filter(Boolean);
+ if(!ids.length&&!miss.length){el("progNote").textContent="Answer at least a couple of questions per topic first (one 20-question round is enough), then I can find your weak spots.";go("prog");return}
+ const items=[...topicItems(ids),...miss];startRound(poolRound(items,topicMath(ids),20))}
+el("weakBtn2").onclick=weakRound;
+let resetArm=false;el("resetBtn").onclick=()=>{if(!resetArm){resetArm=true;el("resetBtn").textContent="Tap again to erase all stats";setTimeout(()=>{resetArm=false;el("resetBtn").textContent="Reset my stats"},4000);return}S.tp={};S.fc={};S.miss=[];S.seen={};save();resetArm=false;el("resetBtn").textContent="Reset my stats";prog()};
+function prog(){const box=el("pBody");box.innerHTML="";const w=weakIds();el("progNote").textContent=w.length?"Weakest right now: "+w.map(id=>TOPIC[id].t).join(", ")+".":"";
+ for(const c of Object.keys(CH).map(Number)){let a=0,t=0;for(const tp of NOTES[c]){a+=tpStat(tp.id)[0];t+=tpStat(tp.id)[1]}
+  const h=document.createElement("h2");h.textContent=`Ch. ${c}: ${CH[c][0]}`+(t?` · ${Math.round(a/t*100)}%`:"");box.appendChild(h);
+  for(const tp of NOTES[c]){const [x,n]=tpStat(tp.id),p=n?Math.round(x/n*100):0;const r=document.createElement("div");r.className="pbar";r.style.setProperty("--c",n?(p>=80?"var(--ok)":p>=60?"#e0a800":"var(--bad)"):"var(--line)");
+   r.innerHTML='<span></span><i><span></span></i><em></em><button class="small">Practise</button>';r.firstChild.textContent=tp.t;r.children[1].firstChild.style.width=p+"%";r.children[2].textContent=n?`${p}% (${x}/${n})`:"new";r.lastChild.onclick=()=>quizTopics([tp.id],10);box.appendChild(r)}}}
+
+/* practice setup extras */
+function modes(){el("modes").innerHTML="";for(const [k,t] of [["pick","Pick from 4"],["loud","Say it out loud"]]){const b=document.createElement("button");b.className="seg";b.textContent=t;b.setAttribute("aria-pressed",mode==k);b.onclick=()=>{mode=k;modes()};el("modes").appendChild(b)}
+ const c=document.createElement("button");c.className="seg";c.textContent="Ask how sure I am: "+(conf?"on":"off");c.setAttribute("aria-pressed",conf);c.onclick=()=>{conf=!conf;modes()};el("modes").appendChild(c);
+ el("modeNote").textContent=(mode=="loud"?"You see the question with no options. Say the answer and WHY out loud, reveal it, then mark yourself honestly. ":"")+(conf?"Before answering, tap Sure or Guessing. A lucky guess still goes on your review list.":"")}
+el("weakBtn").onclick=weakRound;
+el("sureBtn").onclick=()=>setConf("sure");el("guessBtn").onclick=()=>setConf("guess");
+function setConf(v){if(answered)return;cf=v;el("sureBtn").setAttribute("aria-pressed",v=="sure");el("guessBtn").setAttribute("aria-pressed",v=="guess");for(const b of el("opts").children)b.disabled=false;if(mode=="loud")el("revealBtn").disabled=false}
+el("revealBtn").onclick=()=>{if(answered)return;const x=round[idx];el("loud").style.display="none";el("fb").innerHTML="";const b=document.createElement("b");b.textContent="Answer: "+x.r;el("fb").appendChild(b);el("fb").appendChild(whyBox(x,null,true));el("fb").style.display="block";el("selfRow").style.display="flex";el("gotIt").focus()};
+el("gotIt").onclick=()=>{el("selfRow").style.display="none";choose(round[idx].ans,true)};el("missedIt").onclick=()=>{el("selfRow").style.display="none";choose(-1,true)};
+
+chips();lens();styles();modes();go("setup");
 }
 </script>
 </body></html>
