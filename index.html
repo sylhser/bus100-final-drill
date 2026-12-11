@@ -2781,7 +2781,7 @@ for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
 function backLabel(){return lastBack=="find"?"Back to search":lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
-function startRound(r){if(!r.length)return;if(hideCh()){snapCheat()}else qcSnap=null;el("qcBtn").style.display=qcSnap?"inline-block":"none";el("qcOver").style.display="none";setTimeout(qcSides,0);round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
+function startRound(r){if(!r.length)return;if(hideCh()&&r.length>=100){snapCheat()}else qcSnap=null;el("qcBtn").style.display=qcSnap?"inline-block":"none";el("qcOver").style.display="none";setTimeout(qcSides,0);round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
 
 /* custom pools */
 function poolRound(items,mathKeys,n){const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const out=[],seen=new Set();
