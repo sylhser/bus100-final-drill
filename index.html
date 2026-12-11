@@ -117,6 +117,11 @@ header p{margin:0;color:var(--mute)}
 
 <style>
 .sheetwrap{overflow-x:auto;padding:6px 0}
+.sheet.dense{column-count:3;column-gap:.15in;column-rule:.5pt solid #ccc;font:6.9pt/1.25 Arial,Helvetica,sans-serif}
+.sheet.dense h4{font-size:7.6pt;margin:3pt 0 1pt;padding:1pt 3pt;background:#222;color:#fff;text-decoration:none}
+.sheet.dense h5{font-size:7pt;margin:2pt 0 0;border-bottom:.4pt solid #999}
+.sheet.dense p{margin:0 0 .6pt}
+#cheatAll .sheet{break-after:page}
 .qcSide{display:none;position:fixed;top:8px;bottom:8px;z-index:4;overflow-y:auto;overflow-x:hidden;border-radius:8px}
 .qcSide .sheet{margin:0;box-shadow:none;transform-origin:top left}
 .sheet{width:8in;height:10.4in;box-sizing:border-box;background:#fff;color:#000;margin:10px auto;padding:0;column-count:2;column-gap:.3in;column-rule:.5pt solid #ccc;column-fill:auto;overflow:hidden;font:11pt/1.5 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);transform-origin:top left}
@@ -129,8 +134,8 @@ header p{margin:0;color:var(--mute)}
 @media print{
  @page{size:letter;margin:.3in .25in}
  body *{visibility:hidden}
- #cheatPages,#cheatPages *{visibility:visible}
- #cheatPages{position:absolute;left:0;top:0}
+ #cheatPages,#cheatPages *,#cheatAll,#cheatAll *{visibility:visible}
+ #cheatPages,#cheatAll{position:absolute;left:0;top:0}
  .sheet{box-shadow:none;margin:0;transform:none!important;break-after:page}
  .sheetwrap{overflow:visible;padding:0}
 }
@@ -141,9 +146,10 @@ header p{margin:0;color:var(--mute)}
 <div id="qcPages"></div></div></div>
 <section class="view" id="cheat">
 <p class="lede">What to hand-write on your two-sided 8.5x11 sheet. It's sized for medium handwriting in two columns, using short cues instead of full sentences. Your weak spots and missed terms come first, then formulas, mix-up tests and key points. It rebuilds every time you open this tab, so the more you practise, the more it fits you. Topics not on the competencies list go last.</p>
-<div class="row" style="margin-top:0"><button class="go" id="cheatPrint">Print a copy to write from</button><button class="ghost" id="cheatRe">Rebuild</button></div>
+<div class="row" id="cheatMode" style="margin-top:0"><button class="seg" data-m="mine" aria-pressed="true">Mine (2 sides, handwritten)</button><button class="seg" data-m="all" aria-pressed="false">Everything (every definition)</button></div>
+<div class="row" style="margin-top:8px"><button class="go" id="cheatPrint">Print a copy to write from</button><button class="ghost" id="cheatRe">Rebuild</button></div>
 <p class="stat" id="cheatInfo"></p>
-<div class="sheetwrap"><div id="cheatPages"><div class="sheet" id="sheet1"></div><div class="sheet" id="sheet2"></div></div></div>
+<div class="sheetwrap"><div id="cheatAll" style="display:none"></div><div id="cheatPages"><div class="sheet" id="sheet1"></div><div class="sheet" id="sheet2"></div></div></div>
 </section>
 
 <section class="view" id="prog">
@@ -2776,7 +2782,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const VIEWS=["setup","quiz","results","find","learn","mix","ratios","cards","prog","cheat"];
 function go(v){if(v!="quiz"&&v!="results")curView=v;if(v!="quiz"){const L=document.getElementById("qcL");if(L){L.style.display="none";document.getElementById("qcR").style.display="none"}}for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
  for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
- if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheat();if(v=="find")setTimeout(()=>el("sq").focus(),50);window.scrollTo({top:0})}
+ if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheatRender();if(v=="find")setTimeout(()=>el("sq").focus(),50);window.scrollTo({top:0})}
 for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
@@ -3013,6 +3019,26 @@ function qcSides(){const L=el("qcL"),R=el("qcR");const show=qcSnap&&el("quiz").s
 window.addEventListener("resize",()=>{clearTimeout(window._qcT);window._qcT=setTimeout(qcSides,150)});
 el("qcBtn").onclick=qcOpen;el("qcClose").onclick=qcClose;el("qcOver").onclick=e=>{if(e.target.id=="qcOver")qcClose()};
 document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block"||!qcSnap)return;if(e.key.toLowerCase()=="c"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();el("qcOver").style.display=="block"?qcClose():qcOpen()}else if(e.key=="Escape"&&el("qcOver").style.display=="block")qcClose();else if(el("qcOver").style.display=="block")e.stopImmediatePropagation()},true);
+/* ---------- CHEAT SHEET: EVERYTHING ---------- */
+let cheatMode="mine";const capT=t=>t.replace(/\b(crm|imc|etf|gic|ipo|upc|rfid|cdic|b2b|b2c|mer|otc|cfo|ifrs|eft|mbo|hr|bcsc)\b/gi,m=>m.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+function cheatAll(){const box=el("cheatAll");box.innerHTML="";const blocks=[];const mk=build=>{const d=document.createElement("div");d.className="blk";build(d);return d};
+ const txt=(tag,t,p)=>{const e=document.createElement(tag);e.textContent=t;p.appendChild(e);return e};
+ blocks.push(mk(d=>{txt("h4","FORMULAS",d);for(const [f] of FCUE)txt("p",f,d)}));
+ for(const c of Object.keys(CH).map(Number)){blocks.push(mk(d=>txt("h4",`CH. ${c}: ${CH[c][0].toUpperCase()}`,d)));
+  for(const t of NOTES[c])blocks.push(mk(d=>{txt("h5",t.t,d);for(const l of CUE[t.id]||[])txt("p",l,d)}));
+  blocks.push(mk(d=>txt("h5","Definitions",d)));
+  const terms=DECK.filter(x=>x.c==c).sort((a,b)=>a.t.localeCompare(b.t));
+  for(const x of terms)blocks.push(mk(d=>{const p=document.createElement("p");const b=document.createElement("b");b.textContent=capT(x.t)+": ";p.appendChild(b);p.appendChild(document.createTextNode(x.d));d.appendChild(p)}))}
+ let page=null;const newPage=()=>{page=document.createElement("div");page.className="sheet dense";box.appendChild(page)};newPage();
+ const over=p=>p.scrollWidth>p.clientWidth+1||p.scrollHeight>p.clientHeight+1;
+ for(const b of blocks){page.appendChild(b);if(over(page)){page.removeChild(b);newPage();page.appendChild(b)}}
+ for(const p of box.querySelectorAll(".sheet")){const last=p.lastElementChild;if(last&&last.querySelector("h4")&&last.children.length==1&&p.nextElementSibling){p.removeChild(last);p.nextElementSibling.prepend(last)}}
+ const n=box.querySelectorAll(".sheet").length;el("cheatInfo").textContent=`Every definition, list and formula from Ch. 11–18: ${DECK.length} terms on ${n} pages. Too much to hand-write in full, so copy what you need.`;
+ const w=box.parentElement.clientWidth;for(const p of box.querySelectorAll(".sheet")){const sc=Math.min(1,(w-8)/p.offsetWidth);if(sc<1){p.style.transform=`scale(${sc})`;p.style.marginBottom=`${-(1-sc)*p.offsetHeight+10}px`}}}
+function cheatRender(){const all=cheatMode=="all";el("cheatAll").style.display=all?"block":"none";el("cheatPages").style.display=all?"none":"block";for(const b of el("cheatMode").children)b.setAttribute("aria-pressed",b.dataset.m==cheatMode);all?cheatAll():cheat()}
+for(const b of el("cheatMode").children)b.onclick=()=>{cheatMode=b.dataset.m;cheatRender()};
+el("cheatRe").onclick=cheatRender;
+el("cheatPrint").onclick=()=>{for(const p of document.querySelectorAll("#cheatPages .sheet,#cheatAll .sheet")){p.style.transform="";p.style.marginBottom=""}window.print();setTimeout(cheatRender,500)};
 
 chips();lens();styles();modes();go("setup");
 }
