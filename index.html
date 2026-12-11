@@ -110,13 +110,12 @@ header p{margin:0;color:var(--mute)}
 
 <style>
 .sheetwrap{overflow-x:auto;padding:6px 0}
-.sheet{width:8in;height:10.4in;box-sizing:border-box;background:#fff;color:#000;margin:10px auto;padding:0;column-count:3;column-gap:.14in;column-fill:auto;overflow:hidden;font:7.1pt/1.22 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);transform-origin:top left}
-.sheet h4{font-size:7.6pt;margin:3pt 0 1pt;padding:1pt 3pt;background:#222;color:#fff;break-after:avoid}
-.sheet h5{font-size:7.2pt;margin:2pt 0 .5pt;border-bottom:.5pt solid #999;break-after:avoid}
-.sheet p,.sheet li{margin:0 0 1pt}.sheet ul{margin:0 0 1.5pt;padding-left:8pt}
+.sheet{width:8in;height:10.4in;box-sizing:border-box;background:#fff;color:#000;margin:10px auto;padding:0;column-count:2;column-gap:.3in;column-rule:.5pt solid #ccc;column-fill:auto;overflow:hidden;font:11pt/1.5 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);transform-origin:top left}
+.sheet h4{font-size:11pt;margin:4pt 0 1pt;text-decoration:underline;break-after:avoid}
+.sheet h5{font-size:11pt;margin:3pt 0 0;break-after:avoid}
+.sheet h5.wkh{color:#b00000}
+.sheet p{margin:0}
 .sheet .blk{break-inside:avoid}
-.sheet .wk h5{color:#b00000}
-.sheet .tl{font-style:italic;color:#333}
 .sheet .hd{font-size:6.6pt;color:#555;border-bottom:.5pt solid #000;margin-bottom:2pt}
 @media print{
  @page{size:letter;margin:.3in .25in}
@@ -128,14 +127,14 @@ header p{margin:0;color:var(--mute)}
 }
 </style>
 <section class="view" id="cheat">
-<p class="lede">Built from your practice. Your weakest topics and missed questions go first, then formulas, mix-ups and the rest of the notes fill both sides of an 8.5x11 sheet. It rebuilds every time you open this tab, so it gets more personal the more you practise.</p>
-<div class="row" style="margin-top:0"><button class="go" id="cheatPrint">Print / Save as PDF</button><button class="ghost" id="cheatRe">Rebuild</button></div>
+<p class="lede">What to hand-write on your two-sided 8.5x11 sheet. It's sized for medium handwriting in two columns, using short cues instead of full sentences. Your weak spots and missed terms come first, then formulas, mix-up tests and key points. It rebuilds every time you open this tab, so the more you practise, the more it fits you. Topics not on the competencies list go last.</p>
+<div class="row" style="margin-top:0"><button class="go" id="cheatPrint">Print a copy to write from</button><button class="ghost" id="cheatRe">Rebuild</button></div>
 <p class="stat" id="cheatInfo"></p>
 <div class="sheetwrap"><div id="cheatPages"><div class="sheet" id="sheet1"></div><div class="sheet" id="sheet2"></div></div></div>
 </section>
 
 <section class="view" id="prog">
-<p class="lede">Every answer you give is tracked by topic on this device. Guessed-right answers count as not known yet.</p>
+<p class="lede">Each topic's score uses only your last 8 answers on it, so once you've fixed a topic it climbs out of your weak spots fast (and off your cheat sheet). Guessed-right answers count as not known yet.</p>
 <div class="row" style="margin-top:0"><button class="go" id="weakBtn2">Drill my weakest (20)</button><button class="ghost" id="resetBtn">Reset my stats</button></div>
 <p class="stat" id="progNote"></p>
 <div id="pBody"></div>
@@ -2658,7 +2657,7 @@ function choose(i,self){if(answered)return;if(conf&&!cf&&!self)return;answered=t
  if(i>=0&&!self){const bs=[...el("opts").children];bs.forEach((b,j)=>{b.disabled=true;if(j==x.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")})}
  el("sureRow").style.display="none";showCh(x);
  const key=x.id[0]=="g"?"g"+x.c:x.id;S.seen[x.id]=(S.seen[x.id]||0)+1;if(!hideCh()&&x.id[0]=="h"){S.ls=S.ls||{};S.ls[x.id]=1}
- const tp=x.t||topicFor(x);if(tp){const st=S.tp[tp]||[0,0];S.tp[tp]=[st[0]+(ok&&!luck?1:0),st[1]+1]}
+ const tp=x.t||topicFor(x);if(tp){const st=S.tp[tp]||[0,0];S.tp[tp]=[st[0]+(ok&&!luck?1:0),st[1]+1];S.th=S.th||{};const h=S.th[tp]=S.th[tp]||[];h.push(ok&&!luck?1:0);while(h.length>RECENT)h.shift()}
  if(ok&&!luck){S.miss=S.miss.filter(m=>m!==key)}else if(!S.miss.includes(key)&&x.id[0]!="x")S.miss.push(key);save();
  x.pick=i>=0?x.opts[i]:(self?"(said it out loud)":null);
  const head=self?(ok?"You got it.":"Marked as missed. It's on your review list."):ok?(luck?"Correct, but you guessed. It's on your review list so you can lock it in.":"Correct."):"Not quite. Answer: "+x.r+(cf=="sure"?" You were sure, so this is a trap worth remembering.":"");
@@ -2703,7 +2702,7 @@ const topicItems=ids=>B.filter(b=>ids.includes(b.t));
 const topicMath=ids=>Object.keys(MATH_TOPIC).filter(k=>ids.includes(MATH_TOPIC[k]));
 function quizTopics(ids,n){run(()=>poolRound(topicItems(ids),topicMath(ids),n))}
 function quizChapter(c,n,scenOnly){run(()=>poolRound(B.filter(b=>b.c==c&&(!scenOnly||b.s)),M.filter(m=>m[0]==c).map(m=>m[1]),n))}
-const tpStat=id=>S.tp[id]||[0,0];
+const RECENT=8;const tpStat=id=>{const h=(S.th||{})[id];if(h&&h.length)return [h.reduce((a,b)=>a+b,0),h.length];return S.tp[id]||[0,0]};
 const statTxt=id=>{const [a,t]=tpStat(id);return t?`You: ${a}/${t} right (${Math.round(a/t*100)}%)`:"Not tried yet"};
 
 /* LEARN */
@@ -2773,7 +2772,7 @@ function weakRound(){const ids=weakIds();const miss=S.miss.filter(id=>id[0]=="h"
  if(!ids.length&&!miss.length){el("progNote").textContent="Answer at least a couple of questions per topic first (one 20-question round is enough), then I can find your weak spots.";go("prog");return}
  const items=[...topicItems(ids),...miss];run(()=>poolRound(items,topicMath(ids),20))}
 el("weakBtn2").onclick=weakRound;
-let resetArm=false;el("resetBtn").onclick=()=>{if(!resetArm){resetArm=true;el("resetBtn").textContent="Tap again to erase all stats";setTimeout(()=>{resetArm=false;el("resetBtn").textContent="Reset my stats"},4000);return}S.tp={};S.fc={};S.miss=[];S.seen={};S.ls={};save();resetArm=false;el("resetBtn").textContent="Reset my stats";prog()};
+let resetArm=false;el("resetBtn").onclick=()=>{if(!resetArm){resetArm=true;el("resetBtn").textContent="Tap again to erase all stats";setTimeout(()=>{resetArm=false;el("resetBtn").textContent="Reset my stats"},4000);return}S.tp={};S.th={};S.fc={};S.miss=[];S.seen={};S.ls={};save();resetArm=false;el("resetBtn").textContent="Reset my stats";prog()};
 function prog(){const box=el("pBody");box.innerHTML="";const w=weakIds();el("progNote").textContent=w.length?"Weakest right now: "+w.map(id=>TOPIC[id].t).join(", ")+".":"";
  for(const c of Object.keys(CH).map(Number)){let a=0,t=0;for(const tp of NOTES[c]){a+=tpStat(tp.id)[0];t+=tpStat(tp.id)[1]}
   const h=document.createElement("h2");h.textContent=`Ch. ${c}: ${CH[c][0]}`+(t?` · ${Math.round(a/t*100)}%`:"");box.appendChild(h);
@@ -2789,43 +2788,83 @@ el("sureBtn").onclick=()=>setConf("sure");el("guessBtn").onclick=()=>setConf("gu
 function setConf(v){if(answered)return;cf=v;el("sureBtn").setAttribute("aria-pressed",v=="sure");el("guessBtn").setAttribute("aria-pressed",v=="guess");for(const b of el("opts").children)b.disabled=false;if(mode=="loud")el("revealBtn").disabled=false}
 el("revealBtn").onclick=()=>{if(answered)return;const x=round[idx];el("loud").style.display="none";el("fb").innerHTML="";const b=document.createElement("b");b.textContent="Answer: "+x.r;el("fb").appendChild(b);el("fb").appendChild(whyBox(x,null,true));el("fb").style.display="block";el("selfRow").style.display="flex";el("gotIt").focus()};
 el("gotIt").onclick=()=>{el("selfRow").style.display="none";choose(round[idx].ans,true)};el("missedIt").onclick=()=>{el("selfRow").style.display="none";choose(-1,true)};
-/* ---------- CHEAT SHEET ---------- */
-function cheatBlocks(){const blocks=[],used=new Set();const mk=(cls,build)=>{const d=document.createElement("div");d.className="blk "+(cls||"");build(d);return d};
+const CUE={
+"11a":["Intrinsic = inside you. Extrinsic = given by others","Happy workers: less absence, turnover, errors"],
+"11b":["Taylor: time-motion, 1 best way, routine jobs","Missed: human side","Hawthorne (Mayo): work harder when noticed"],
+"11c":["Maslow: physio, safety, social, esteem, self-act.","Only UNMET needs motivate","ERG: can slide back down"],
+"11d":["Motivators = the work (achieve, recognition, resp.)","Hygiene = pay, policy, conditions: only stop complaints"],
+"11e":["Enrich = more say. Enlarge = more tasks. Rotate = move","Simplify = boring","Identity = whole job. Significance = affects others"],
+"11f":["X = lazy, control them. Y = trust, empower","X ok in emergencies"],
+"11g":["MBO = goals set TOGETHER","Vroom: can I? rewarded? worth it?","Equity = compare to others → communicate","Reinforce: rewarded = repeated"],
+"12a":["Description = the JOB. Spec = the PERSON","Plan: inventory → job analysis → demand/supply"],
+"12b":["Internal: cheap, morale, resentment","Contingent = temp/seasonal","Select: app, interview, test, background, probation"],
+"12c":["Training: assess, design, evaluate","Vestibule = real equip. in class. Simulation = danger","Mgmt development = people skills"],
+"12d":["Appraisal: set, COMMUNICATE, evaluate, DISCUSS, fix, use","360 = boss + peers + reports"],
+"12e":["Gain-share = beat past. Profit-share = co. profit","Statutory = CPP/EI. Legally req. = vacation/OT","Cafeteria = pick your benefits"],
+"12f":["Flextime = pick hours. Compressed = 4 long days","Pay equity = equal VALUE. Empl. equity = hiring"],
+"13a":["Unions illegal till 1872","Certify = in. Decertify = out","Contract: + set raises, − seniority rules"],
+"13b":["Closed = member BEFORE hire. Union = join AFTER","Agency = dues only (Rand). Open = optional"],
+"13c":["Conciliation = gov't appointed","Mediation = suggests (can say no)","Arbitration = decides (binding)"],
+"13d":["Union: strike, picket, boycott, slowdown, PR","Mgmt: lockout, injunction, replacements, PR","Primary = the firm. Secondary = OTHER firms"],
+"13e":["Exec pay: CEO pay >> worker pay","Right to know / refuse unsafe work"],
+"14a":["Find a need and fill it","Eras: production, selling, mkt concept, CRM, social","Concept = customer + service + profit orient."],
+"14b":["4 Ps: product, price, place, promotion","Concept test = idea. Test market = real product"],
+"14c":["Research: define, collect, analyze, implement","Secondary first (cheap). Primary = specific, $$"],
+"14d":["Environment: social, economic, competitive, tech, legal"],
+"14e":["Demo = who. Psycho = values. Behav = how they buy","Demo/geo easier to measure","Positioning = place in mind"],
+"14f":["Decide: problem, search, evaluate, buy, post","Dissonance = doubt after buying","B2B: fewer, bigger, rational buyers"],
+"15a":["Total product offer = everything they judge","Line = similar. Mix = all lines","PLC: intro, growth, maturity, decline"],
+"15b":["Skim = high, no rivals. Penetrate = low, grab share","Lining = set price points. Captive = cheap + refills","Price leader = below cost to draw shoppers","Cost-based ignores market. Demand = what they'll pay"],
+"15c":["Intensive = everywhere. Selective = some. Exclusive = 1","Wholesaler → business. Retailer → you. Broker = 1 deal"],
+"15d":["Promo mix: ads, PR, sales promo, personal selling, direct","Ads = paid. Publicity = free, believable, no control","Selling: approach, ask, present, close, follow up"],
+"16a":["Managerial = inside. Financial = outsiders","Journal → ledger → trial balance","Public acct = many clients. Private = 1"],
+"16b":["A = L + OE","Receivable = owed TO you. Payable = you owe","Assets listed by liquidity (cash first)"],
+"16c":["Rev − COGS = gross profit","GP − op. expenses = net income (bottom line)"],
+"16d":["Operating = daily. Investing = long-term assets","Financing = owners/lenders (dividends, loans)"],
+"16e":["Ratios compare firms of different sizes","CR > 2. Acid-test > 1 (no inventory)","D/E: < 1 safe, > 2 highly leveraged"],
+"17a":["Finance = get funds + control use","Fail: undercapitalized, cash flow, expenses"],
+"17b":["Capital budget = big buys. Cash budget = cash in/out"],
+"17c":["Trade credit most used. 2/10 net 30","Factoring = SELL receivables. Pledging = collateral","Comm. paper = big firms, ≤ 270 days, unsecured"],
+"17d":["Debt: repay, interest deductible, keep control","Bond = IOU: face value + coupon, maturity date","Callable = pay early. Convertible = to shares"],
+"17e":["Equity: never repaid, lose some control","Preferred = dividends first, no vote. Cumulative piles up","Retained earnings = favourite source"],
+"18a":["Money: portable, divisible, stable, durable","Bank of Canada = monetary policy, bank notes"],
+"18b":["CDIC: deposits only (not ETFs/stocks)","Direct deposit = IN. Direct payment = OUT"],
+"18c":["Primary = co. gets money (IPO). Secondary = investors","Securities regulated provincially (BCSC)"],
+"18d":["Pick by: risk, yield, duration, liquidity","Young = growth stocks. Safe income = gov't bonds"],
+"18e":["Bull = up. Bear = down","Margin = borrow $ to buy → margin call","Short = sell borrowed shares, want price ↓","Split: more shares, same total value"]};
+const FCUE=[["A = L + OE"],["Gross profit = Rev − COGS"],["Current ratio = CA ÷ CL (> 2)"],["Acid-test = (Cash + AR + Mkt sec.) ÷ CL (> 1)"],["D/E = Liabilities ÷ Equity"],["ROS = NI ÷ Sales"],["ROE = NI ÷ Equity (20–25%)"],["EPS = NI ÷ Shares"],["Break-even = FC ÷ (Price − VC)"],["Shares = Stock value ÷ Par"],["Bond interest = Face × Rate"],["Pref. dividend = Par × Rate"],["Capital gain = (Sell − Buy) × Shares"],["Div. yield = Dividend ÷ Price"],["Market cap = Price × Shares"]];
+/* ---------- CHEAT SHEET (handwritten) ---------- */
+const OFFLIST=new Set(["13b","14d","17b","18a","18b"]);
+const OFFMIX=new Set(["Closed vs union vs agency vs open shop","The 4 Cs of credit","Bond features","Standards of money","Direct deposit vs direct payment","Intensive vs selective vs exclusive"]);
+function cheatBlocks(){const blocks=[],used=new Set();const mk=build=>{const d=document.createElement("div");d.className="blk";build(d);return d};
  const txt=(tag,t,parent)=>{const e=document.createElement(tag);e.textContent=t;parent.appendChild(e);return e};
- const topicBlock=(t,weak)=>mk(weak?"wk":"",d=>{const [a,n]=tpStat(t.id);txt("h5",`Ch.${t.c} ${t.t}`+(weak&&n?` (you: ${Math.round(a/n*100)}%)`:""),d);const ul=document.createElement("ul");for(const p of t.pts)txt("li",p,ul);d.appendChild(ul)});
- // 1. weak topics
+ const cueBlock=(t,weak)=>mk(d=>{const h=txt("h5",`${t.c}: ${t.t}`,d);if(weak)h.className="wkh";for(const l of CUE[t.id]||[])txt("p",l,d)});
  const weak=Object.keys(TOPIC).filter(id=>tpStat(id)[1]>=2).map(id=>({id,a:tpStat(id)[0]/tpStat(id)[1]})).filter(x=>x.a<0.8).sort((x,y)=>x.a-y.a).map(x=>TOPIC[x.id]);
- if(weak.length){blocks.push(mk("",d=>txt("h4","YOUR WEAK SPOTS",d)));for(const t of weak){blocks.push(topicBlock(t,true));used.add(t.id)}}
- // 2. missed facts
- const miss=S.miss.filter(k=>k[0]=="h").map(k=>B.find(b=>b.id==k)).filter(Boolean).slice(-40).reverse();
- if(miss.length){blocks.push(mk("",d=>txt("h4","THINGS YOU MISSED",d)));const by={};for(const b of miss)(by[b.c]=by[b.c]||[]).push(b);
-  for(const c of Object.keys(by).sort())blocks.push(mk("wk",d=>{txt("h5","Ch. "+c,d);const ul=document.createElement("ul");for(const b of by[c]){const li=document.createElement("li");const ex=fill(b.e||defOf(b.r)||"","the employee","the company");if(b.r.length<16){let q=fill(b.q,"someone","a firm");if(q.length>90)q=q.slice(0,87)+"...";li.appendChild(document.createTextNode(q+" → "))}const s=document.createElement("b");s.textContent=b.r+(ex?": ":"");li.appendChild(s);li.appendChild(document.createTextNode(ex));ul.appendChild(li)}d.appendChild(ul)}))}
- // 3. formulas
- blocks.push(mk("",d=>txt("h4","FORMULAS",d)));
- for(const f of FORM)blocks.push(mk("",d=>{const p=document.createElement("p");const s=document.createElement("b");s.textContent=f.n+": ";p.appendChild(s);p.appendChild(document.createTextNode(f.f+". "+f.m));d.appendChild(p)}));
- // 4. mix-ups (weak chapters first)
- const chScore=c=>{let a=0,n=0;for(const t of NOTES[c]){a+=tpStat(t.id)[0];n+=tpStat(t.id)[1]}return n?a/n:0.9};
- const chOrder=Object.keys(CH).map(Number).sort((x,y)=>chScore(x)-chScore(y));
- blocks.push(mk("",d=>txt("h4","DON'T MIX THESE UP",d)));
- for(const c of chOrder)for(const m of MIX.filter(m=>m.c==c))blocks.push(mk("",d=>{txt("h5",`Ch.${m.c} ${m.t}`,d);for(const [t,x] of m.rows){const p=document.createElement("p");const s=document.createElement("b");s.textContent=cap(t)+": ";p.appendChild(s);p.appendChild(document.createTextNode(x));d.appendChild(p)}txt("p","Tell: "+m.tell,d).className="tl"}));
- // 5. remaining notes, untried/weaker first
- blocks.push(mk("",d=>txt("h4","CHAPTER NOTES",d)));
- const rest=Object.values(TOPIC).filter(t=>!used.has(t.id)).sort((x,y)=>{const sx=tpStat(x.id),sy=tpStat(y.id);const ax=sx[1]?sx[0]/sx[1]:0.85,ay=sy[1]?sy[0]/sy[1]:0.85;return ax-ay||x.c-y.c});
- for(const t of rest)blocks.push(topicBlock(t,false));
- return {blocks,weak:weak.length,miss:miss.length}}
-function cheat(){const p1=el("sheet1"),p2=el("sheet2");for(const p of [p1,p2]){p.innerHTML="";p.style.transform=""}
- const hd=document.createElement("div");hd.className="hd";hd.textContent="BUS 100 Final · Ch. 11–18 · built "+new Date().toLocaleDateString();p1.appendChild(hd);
- const {blocks,weak,miss}=cheatBlocks();let placed=0,skipped=0;const pages=[p1,p2];
+ if(weak.length){blocks.push(mk(d=>txt("h4","MY WEAK SPOTS",d)));for(const t of weak){blocks.push(cueBlock(t,true));used.add(t.id)}}
+ const short=b=>{let d=defOf(b.r)||"";if(d.length>70)d=d.slice(0,67)+"...";return d};
+ const miss=S.miss.filter(k=>k[0]=="h").map(k=>B.find(b=>b.id==k)).filter(b=>b&&b.r.length>2&&b.r.length<=32&&defOf(b.r)&&!/^\$?[\d.,%]+/.test(b.r)).slice(-14).reverse();
+ const seenR=new Set();const mm=miss.filter(b=>{const k=b.r.toLowerCase();if(seenR.has(k))return false;seenR.add(k);return true});
+ if(mm.length){blocks.push(mk(d=>txt("h4","I KEEP MISSING",d)));for(const b of mm)blocks.push(mk(d=>{const p=document.createElement("p");const s=document.createElement("b");s.textContent=b.r;p.appendChild(s);const ex=short(b);if(ex)p.appendChild(document.createTextNode(" = "+ex));d.appendChild(p)}))}
+ blocks.push(mk(d=>txt("h4","FORMULAS",d)));for(const [f] of FCUE)blocks.push(mk(d=>txt("p",f,d)));
+ const chScore=c=>{let a=0,n=0;for(const t of NOTES[c]){a+=tpStat(t.id)[0];n+=tpStat(t.id)[1]}return n?a/n:0.85};
+ const mixes=[...MIX].sort((x,y)=>(OFFMIX.has(x.t)-OFFMIX.has(y.t))||(chScore(x.c)-chScore(y.c))||(x.c-y.c));
+ blocks.push(mk(d=>txt("h4","KEY POINTS",d)));
+ const rest=Object.values(TOPIC).filter(t=>!used.has(t.id)).sort((x,y)=>{const off=(OFFLIST.has(x.id)-OFFLIST.has(y.id));if(off)return off;const sx=tpStat(x.id),sy=tpStat(y.id);const ax=sx[1]?sx[0]/sx[1]:0.85,ay=sy[1]?sy[0]/sy[1]:0.85;return ax-ay||x.c-y.c});
+ for(const t of rest)blocks.push(cueBlock(t,false));
+ blocks.push(mk(d=>txt("h4","DON'T MIX UP",d)));for(const m of mixes)blocks.push(mk(d=>{const p=document.createElement("p");const s2=document.createElement("b");s2.textContent=m.t+": ";p.appendChild(s2);p.appendChild(document.createTextNode(m.tell));d.appendChild(p)}));
+ return {blocks,weak:weak.length,miss:mm.length}}
+function cheat(){const p1=el("sheet1"),p2=el("sheet2");for(const p of [p1,p2]){p.innerHTML="";p.style.transform="";p.style.marginBottom=""}
+ const {blocks,weak,miss}=cheatBlocks();let skipped=0;const pages=[p1,p2];
  const over=p=>p.scrollWidth>p.clientWidth+1||p.scrollHeight>p.clientHeight+1;
- let pi=0;for(const b of blocks){let ok=false;while(pi<2){pages[pi].appendChild(b);if(!over(pages[pi])){ok=true;break}pages[pi].removeChild(b);if(pi==0)pi=1;else break}
-  if(ok)placed++;else skipped++}
- // drop section headers left dangling at the bottom with nothing under them
- for(const p of pages){const last=p.lastElementChild;if(last&&last.querySelector("h4")&&last.children.length==1)p.removeChild(last)}
+ let pi=0;for(const b of blocks){let ok=false;while(pi<2){pages[pi].appendChild(b);if(!over(pages[pi])){ok=true;break}pages[pi].removeChild(b);if(pi==0)pi=1;else break}if(!ok)skipped++}
+ for(const p of pages){const last=p.lastElementChild;if(last&&last.querySelector("h4"))p.removeChild(last)}
+ const words=(p1.innerText+" "+p2.innerText).split(/\s+/).filter(Boolean).length;
  const tot=Object.values(S.tp).reduce((s,x)=>s+x[1],0);
- el("cheatInfo").textContent=(tot?`Built from ${tot} answers. `:"No practice data yet, so this is the essentials version. ")+(weak?`${weak} weak topic${weak>1?"s":""} and `:"")+(miss?`${miss} missed question${miss>1?"s":""} at the top. `:"")+(skipped?`${skipped} lower-priority notes didn't fit.`:"Everything fit.");
+ el("cheatInfo").textContent=(tot?`Built from ${tot} answers. `:"No practice data yet, so this is the essentials version. ")+(weak?`${weak} weak topic${weak>1?"s":""} first. `:"")+(miss?`${miss} missed term${miss>1?"s":""}. `:"")+`About ${words} words to copy.`;
  const w=el("cheatPages").parentElement.clientWidth,sc=Math.min(1,(w-8)/p1.offsetWidth);for(const p of pages){p.style.transform=sc<1?`scale(${sc})`:"";p.style.marginBottom=sc<1?`${-(1-sc)*p.offsetHeight+10}px`:""}}
 el("cheatPrint").onclick=()=>{for(const p of [el("sheet1"),el("sheet2")]){p.style.transform="";p.style.marginBottom=""}window.print();setTimeout(cheat,500)};
 el("cheatRe").onclick=cheat;
+
 
 chips();lens();styles();modes();go("setup");
 }
