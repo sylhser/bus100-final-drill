@@ -70,7 +70,7 @@ header p{margin:0;color:var(--mute)}
 @media(max-width:560px){.pbar{grid-template-columns:minmax(0,1fr) 3.5em auto}.pbar i{display:none}}
 </style>
 <nav class="nav" id="nav">
-<button data-v="setup">Practice</button><button data-v="learn">Learn</button><button data-v="mix">Mix-ups</button><button data-v="ratios">Ratios</button><button data-v="cards">Flashcards</button><button data-v="prog">Progress</button>
+<button data-v="setup">Practice</button><button data-v="learn">Learn</button><button data-v="mix">Mix-ups</button><button data-v="ratios">Ratios</button><button data-v="cards">Flashcards</button><button data-v="prog">Progress</button><button data-v="cheat">Cheat sheet</button>
 </nav>
 
 <section class="view" id="learn">
@@ -106,6 +106,32 @@ header p{margin:0;color:var(--mute)}
 <div class="row" id="cRateRow" style="display:none"><button class="ghost" id="cAgain" style="border-color:var(--bad)">Again (1)</button><button class="go" id="cGot" style="background:var(--ok)">Got it (2)</button></div>
 </div>
 <div id="cDone" style="display:none"><div class="big" id="cScore"></div><p id="cSum" style="color:var(--mute)"></p><div class="row"><button class="go" id="cMore">20 more cards</button><button class="ghost" id="cBack2">Change chapters</button></div></div>
+</section>
+
+<style>
+.sheetwrap{overflow-x:auto;padding:6px 0}
+.sheet{width:8in;height:10.4in;box-sizing:border-box;background:#fff;color:#000;margin:10px auto;padding:0;column-count:3;column-gap:.14in;column-fill:auto;overflow:hidden;font:7.1pt/1.22 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);transform-origin:top left}
+.sheet h4{font-size:7.6pt;margin:3pt 0 1pt;padding:1pt 3pt;background:#222;color:#fff;break-after:avoid}
+.sheet h5{font-size:7.2pt;margin:2pt 0 .5pt;border-bottom:.5pt solid #999;break-after:avoid}
+.sheet p,.sheet li{margin:0 0 1pt}.sheet ul{margin:0 0 1.5pt;padding-left:8pt}
+.sheet .blk{break-inside:avoid}
+.sheet .wk h5{color:#b00000}
+.sheet .tl{font-style:italic;color:#333}
+.sheet .hd{font-size:6.6pt;color:#555;border-bottom:.5pt solid #000;margin-bottom:2pt}
+@media print{
+ @page{size:letter;margin:.3in .25in}
+ body *{visibility:hidden}
+ #cheatPages,#cheatPages *{visibility:visible}
+ #cheatPages{position:absolute;left:0;top:0}
+ .sheet{box-shadow:none;margin:0;transform:none!important;break-after:page}
+ .sheetwrap{overflow:visible;padding:0}
+}
+</style>
+<section class="view" id="cheat">
+<p class="lede">Built from your practice. Your weakest topics and missed questions go first, then formulas, mix-ups and the rest of the notes fill both sides of an 8.5x11 sheet. It rebuilds every time you open this tab, so it gets more personal the more you practise.</p>
+<div class="row" style="margin-top:0"><button class="go" id="cheatPrint">Print / Save as PDF</button><button class="ghost" id="cheatRe">Rebuild</button></div>
+<p class="stat" id="cheatInfo"></p>
+<div class="sheetwrap"><div id="cheatPages"><div class="sheet" id="sheet1"></div><div class="sheet" id="sheet2"></div></div></div>
 </section>
 
 <section class="view" id="prog">
@@ -2655,10 +2681,10 @@ document.addEventListener("keydown",e=>{if(el("cards").style.display=="block"&&e
 S.tp=S.tp||{};S.fc=S.fc||{};
 let mode="pick",conf=false,cf=null,lucky=[];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VIEWS=["setup","quiz","results","learn","mix","ratios","cards","prog"];
+const VIEWS=["setup","quiz","results","learn","mix","ratios","cards","prog","cheat"];
 function go(v){if(v!="quiz"&&v!="results")curView=v;for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
  for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
- if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();window.scrollTo({top:0})}
+ if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheat();window.scrollTo({top:0})}
 for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
@@ -2763,6 +2789,43 @@ el("sureBtn").onclick=()=>setConf("sure");el("guessBtn").onclick=()=>setConf("gu
 function setConf(v){if(answered)return;cf=v;el("sureBtn").setAttribute("aria-pressed",v=="sure");el("guessBtn").setAttribute("aria-pressed",v=="guess");for(const b of el("opts").children)b.disabled=false;if(mode=="loud")el("revealBtn").disabled=false}
 el("revealBtn").onclick=()=>{if(answered)return;const x=round[idx];el("loud").style.display="none";el("fb").innerHTML="";const b=document.createElement("b");b.textContent="Answer: "+x.r;el("fb").appendChild(b);el("fb").appendChild(whyBox(x,null,true));el("fb").style.display="block";el("selfRow").style.display="flex";el("gotIt").focus()};
 el("gotIt").onclick=()=>{el("selfRow").style.display="none";choose(round[idx].ans,true)};el("missedIt").onclick=()=>{el("selfRow").style.display="none";choose(-1,true)};
+/* ---------- CHEAT SHEET ---------- */
+function cheatBlocks(){const blocks=[],used=new Set();const mk=(cls,build)=>{const d=document.createElement("div");d.className="blk "+(cls||"");build(d);return d};
+ const txt=(tag,t,parent)=>{const e=document.createElement(tag);e.textContent=t;parent.appendChild(e);return e};
+ const topicBlock=(t,weak)=>mk(weak?"wk":"",d=>{const [a,n]=tpStat(t.id);txt("h5",`Ch.${t.c} ${t.t}`+(weak&&n?` (you: ${Math.round(a/n*100)}%)`:""),d);const ul=document.createElement("ul");for(const p of t.pts)txt("li",p,ul);d.appendChild(ul)});
+ // 1. weak topics
+ const weak=Object.keys(TOPIC).filter(id=>tpStat(id)[1]>=2).map(id=>({id,a:tpStat(id)[0]/tpStat(id)[1]})).filter(x=>x.a<0.8).sort((x,y)=>x.a-y.a).map(x=>TOPIC[x.id]);
+ if(weak.length){blocks.push(mk("",d=>txt("h4","YOUR WEAK SPOTS",d)));for(const t of weak){blocks.push(topicBlock(t,true));used.add(t.id)}}
+ // 2. missed facts
+ const miss=S.miss.filter(k=>k[0]=="h").map(k=>B.find(b=>b.id==k)).filter(Boolean).slice(-40).reverse();
+ if(miss.length){blocks.push(mk("",d=>txt("h4","THINGS YOU MISSED",d)));const by={};for(const b of miss)(by[b.c]=by[b.c]||[]).push(b);
+  for(const c of Object.keys(by).sort())blocks.push(mk("wk",d=>{txt("h5","Ch. "+c,d);const ul=document.createElement("ul");for(const b of by[c]){const li=document.createElement("li");const ex=fill(b.e||defOf(b.r)||"","the employee","the company");if(b.r.length<16){let q=fill(b.q,"someone","a firm");if(q.length>90)q=q.slice(0,87)+"...";li.appendChild(document.createTextNode(q+" → "))}const s=document.createElement("b");s.textContent=b.r+(ex?": ":"");li.appendChild(s);li.appendChild(document.createTextNode(ex));ul.appendChild(li)}d.appendChild(ul)}))}
+ // 3. formulas
+ blocks.push(mk("",d=>txt("h4","FORMULAS",d)));
+ for(const f of FORM)blocks.push(mk("",d=>{const p=document.createElement("p");const s=document.createElement("b");s.textContent=f.n+": ";p.appendChild(s);p.appendChild(document.createTextNode(f.f+". "+f.m));d.appendChild(p)}));
+ // 4. mix-ups (weak chapters first)
+ const chScore=c=>{let a=0,n=0;for(const t of NOTES[c]){a+=tpStat(t.id)[0];n+=tpStat(t.id)[1]}return n?a/n:0.9};
+ const chOrder=Object.keys(CH).map(Number).sort((x,y)=>chScore(x)-chScore(y));
+ blocks.push(mk("",d=>txt("h4","DON'T MIX THESE UP",d)));
+ for(const c of chOrder)for(const m of MIX.filter(m=>m.c==c))blocks.push(mk("",d=>{txt("h5",`Ch.${m.c} ${m.t}`,d);for(const [t,x] of m.rows){const p=document.createElement("p");const s=document.createElement("b");s.textContent=cap(t)+": ";p.appendChild(s);p.appendChild(document.createTextNode(x));d.appendChild(p)}txt("p","Tell: "+m.tell,d).className="tl"}));
+ // 5. remaining notes, untried/weaker first
+ blocks.push(mk("",d=>txt("h4","CHAPTER NOTES",d)));
+ const rest=Object.values(TOPIC).filter(t=>!used.has(t.id)).sort((x,y)=>{const sx=tpStat(x.id),sy=tpStat(y.id);const ax=sx[1]?sx[0]/sx[1]:0.85,ay=sy[1]?sy[0]/sy[1]:0.85;return ax-ay||x.c-y.c});
+ for(const t of rest)blocks.push(topicBlock(t,false));
+ return {blocks,weak:weak.length,miss:miss.length}}
+function cheat(){const p1=el("sheet1"),p2=el("sheet2");for(const p of [p1,p2]){p.innerHTML="";p.style.transform=""}
+ const hd=document.createElement("div");hd.className="hd";hd.textContent="BUS 100 Final · Ch. 11–18 · built "+new Date().toLocaleDateString();p1.appendChild(hd);
+ const {blocks,weak,miss}=cheatBlocks();let placed=0,skipped=0;const pages=[p1,p2];
+ const over=p=>p.scrollWidth>p.clientWidth+1||p.scrollHeight>p.clientHeight+1;
+ let pi=0;for(const b of blocks){let ok=false;while(pi<2){pages[pi].appendChild(b);if(!over(pages[pi])){ok=true;break}pages[pi].removeChild(b);if(pi==0)pi=1;else break}
+  if(ok)placed++;else skipped++}
+ // drop section headers left dangling at the bottom with nothing under them
+ for(const p of pages){const last=p.lastElementChild;if(last&&last.querySelector("h4")&&last.children.length==1)p.removeChild(last)}
+ const tot=Object.values(S.tp).reduce((s,x)=>s+x[1],0);
+ el("cheatInfo").textContent=(tot?`Built from ${tot} answers. `:"No practice data yet, so this is the essentials version. ")+(weak?`${weak} weak topic${weak>1?"s":""} and `:"")+(miss?`${miss} missed question${miss>1?"s":""} at the top. `:"")+(skipped?`${skipped} lower-priority notes didn't fit.`:"Everything fit.");
+ const w=el("cheatPages").parentElement.clientWidth,sc=Math.min(1,(w-8)/p1.offsetWidth);for(const p of pages){p.style.transform=sc<1?`scale(${sc})`:"";p.style.marginBottom=sc<1?`${-(1-sc)*p.offsetHeight+10}px`:""}}
+el("cheatPrint").onclick=()=>{for(const p of [el("sheet1"),el("sheet2")]){p.style.transform="";p.style.marginBottom=""}window.print();setTimeout(cheat,500)};
+el("cheatRe").onclick=cheat;
 
 chips();lens();styles();modes();go("setup");
 }
