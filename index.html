@@ -70,9 +70,16 @@ header p{margin:0;color:var(--mute)}
 @media(max-width:560px){.pbar{grid-template-columns:minmax(0,1fr) 3.5em auto}.pbar i{display:none}}
 </style>
 <nav class="nav" id="nav">
-<button data-v="setup">Practice</button><button data-v="learn">Learn</button><button data-v="mix">Mix-ups</button><button data-v="ratios">Ratios</button><button data-v="cards">Flashcards</button><button data-v="prog">Progress</button><button data-v="cheat">Cheat sheet</button>
+<button data-v="setup">Practice</button><button data-v="learn">Learn</button><button data-v="find">Search</button><button data-v="mix">Mix-ups</button><button data-v="ratios">Ratios</button><button data-v="cards">Flashcards</button><button data-v="prog">Progress</button><button data-v="cheat">Cheat sheet</button>
 </nav>
 
+<section class="view" id="find">
+<p class="lede">Type any term or concept to get its meaning, the formula (with a worked example), your notes on it, and what not to mix it up with.</p>
+<input id="sq" type="search" placeholder="e.g. break-even, Maslow, factoring, arbitration" autocomplete="off" style="width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+<div class="row" id="sChips" style="margin-top:10px"><button class="small">break-even</button><button class="small">current ratio</button><button class="small">Herzberg</button><button class="small">arbitration</button><button class="small">factoring</button><button class="small">ETF</button></div>
+<p class="stat" id="sInfo"></p>
+<div id="sBody"></div>
+</section>
 <section class="view" id="learn">
 <p class="lede">Pick a chapter. Read a topic, then hit "Quiz me" right away while it's fresh. Saying each point out loud helps it stick.</p>
 <div class="chrow" id="lChips"></div>
@@ -2759,14 +2766,14 @@ document.addEventListener("keydown",e=>{if(el("cards").style.display=="block"&&e
 S.tp=S.tp||{};S.fc=S.fc||{};
 let mode="pick",conf=false,cf=null,lucky=[];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VIEWS=["setup","quiz","results","learn","mix","ratios","cards","prog","cheat"];
+const VIEWS=["setup","quiz","results","find","learn","mix","ratios","cards","prog","cheat"];
 function go(v){if(v!="quiz"&&v!="results")curView=v;for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
  for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
- if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheat();window.scrollTo({top:0})}
+ if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheat();if(v=="find")setTimeout(()=>el("sq").focus(),50);window.scrollTo({top:0})}
 for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
-function backLabel(){return lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
+function backLabel(){return lastBack=="find"?"Back to search":lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
 function startRound(r){if(!r.length)return;round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
 
 /* custom pools */
@@ -2952,6 +2959,38 @@ function cheat(){const p1=el("sheet1"),p2=el("sheet2");for(const p of [p1,p2]){p
 el("cheatPrint").onclick=()=>{for(const p of [el("sheet1"),el("sheet2")]){p.style.transform="";p.style.marginBottom=""}window.print();setTimeout(cheat,500)};
 el("cheatRe").onclick=cheat;
 
+/* ---------- SEARCH ---------- */
+const nrm=t=>(t||"").toLowerCase().replace(/[-_/()'’.,:;]/g," ").replace(/\s+/g," ").trim();
+function topicCard(t){const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",CH[t.c][1]);
+ d.innerHTML='<h3></h3><ul></ul><div class="tools"><button class="small pri">Quiz me on this (10)</button><span class="stat"></span></div>';
+ d.querySelector("h3").textContent=`Ch. ${t.c}: ${t.t}`;for(const p of t.pts){const li=document.createElement("li");li.textContent=p;d.querySelector("ul").appendChild(li)}
+ d.querySelector("button").onclick=()=>quizTopics([t.id],10);d.querySelector(".stat").textContent=statTxt(t.id);return d}
+DEF["debt to owners equity"]="D/E = total liabilities ÷ owners' equity: how much the firm relies on borrowed money. Below 1 = conservative, above 2 = highly leveraged";DEF["bond"]="an IOU: the firm borrows money, pays interest (the coupon) and repays the face value at maturity";
+const ALIAS={"d e":"debt to owners equity","de":"debt to owners equity","debt to equity":"debt to owners equity","roe":"return on equity","ros":"return on sales","eps":"earnings per share","cogs":"cost of goods sold","mbo":"management by objectives","crm":"customer relationship management","imc":"integrated marketing communication","ipo":"initial public offering ipo","cr":"current ratio","quick ratio":"acid test","pr":"public relations","hr":"human resource","lca":"life cycle assessment","plc":"product life cycle"};
+function doSearch(){const raw=el("sq").value,q0=nrm(raw),q=ALIAS[q0]||q0,box=el("sBody");box.innerHTML="";if(q.length<2){el("sInfo").textContent="";return}
+ const toks=q.split(" ").filter(w=>w.length>1&&!["the","of","and","vs","a","an","to","in","is","what"].includes(w));
+ const score=(title,text)=>{const T=nrm(title),X=nrm(text);let s=0;if(T==q)s+=30;if(T.includes(q))s+=12;if(X.includes(q))s+=6;for(const w of toks){const re=new RegExp("(^| )"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(re.test(T))s+=3;if(re.test(X))s+=1}return toks.length>1&&s<toks.length*1.5?0:s};
+ const terms=[];const seen=new Set();for(const d of DECK){const k=nrm(d.t);if(seen.has(k))continue;seen.add(k);const s=score(d.t,d.d);if(s)terms.push({s,c:d.c,t:d.t,d:d.d})}
+ for(const k in DEF){const kk=nrm(k);if(seen.has(kk)||/^not a real/.test(DEF[k]))continue;seen.add(kk);const s=score(k,DEF[k]);if(s)terms.push({s,t:k,d:DEF[k]})}
+ terms.sort((a,b)=>b.s-a.s);
+ const forms=FORM.map(f=>({f,s:score(f.n,f.f+" "+f.m)})).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s);
+ const tops=Object.values(TOPIC).map(t=>({t,s:score(t.t,t.pts.join(" ")+" "+t.k.join(" "))})).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s).slice(0,4);
+ const mixes=MIX.map(m=>({m,s:score(m.t,m.rows.map(r=>r.join(" ")).join(" ")+" "+m.tell)})).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s).slice(0,3);
+ const qs=B.filter(b=>score(b.r,b.q)>=6);
+ if(!terms.length&&!forms.length&&!tops.length&&!mixes.length){el("sInfo").textContent="Nothing found. Try a shorter word, like 'bond' or 'Maslow'.";return}
+ el("sInfo").textContent="";
+ const h=t=>{const e=document.createElement("h2");e.textContent=t;box.appendChild(e)};
+ const vsq=/ vs | or | versus /.test(" "+q0+" ");if(vsq&&mixes.length){h("Compare");for(const x of mixes)box.appendChild(mixCard(x.m))}
+ if(terms.length){const top=terms[0];const d=document.createElement("div");d.className="tcard";d.style.setProperty("--c",top.c?CH[top.c][1]:"var(--blue)");
+  d.innerHTML='<h3></h3><p style="margin:4px 0 8px"></p><div class="tools"></div>';d.querySelector("h3").textContent=cap(top.t)+(top.c?`  ·  Ch. ${top.c}`:"");d.querySelector("p").textContent=cap(top.d)+".";
+  const more=terms.slice(1).filter(m=>m.s>=4).slice(0,6);if(more.length){const u=document.createElement("ul");u.style.margin="0 0 8px";for(const m of more){const li=document.createElement("li");const b=document.createElement("b");b.textContent=cap(m.t)+": ";li.appendChild(b);li.appendChild(document.createTextNode(m.d));u.appendChild(li)}d.insertBefore(u,d.querySelector(".tools"));const lab=document.createElement("p");lab.className="stat";lab.style.margin="6px 0 2px";lab.textContent="Related terms";d.insertBefore(lab,u)}
+  if(qs.length){const b=document.createElement("button");b.className="small pri";b.textContent=`Quiz me on "${raw.trim()}" (${Math.min(10,qs.length)})`;b.onclick=()=>run(()=>poolRound(qs,[],10));d.querySelector(".tools").appendChild(b)}
+  h("Meaning");box.appendChild(d)}
+ if(forms.length){h("Formula");for(const x of forms.slice(0,2))box.appendChild(formCard(x.f))}
+ if(tops.length){h("In your notes");for(const x of tops)box.appendChild(topicCard(x.t))}
+ if(mixes.length&&!vsq){h("Don't mix it up with");for(const x of mixes)box.appendChild(mixCard(x.m))}}
+let sT;el("sq").oninput=()=>{clearTimeout(sT);sT=setTimeout(doSearch,200)};
+for(const b of document.querySelectorAll("#sChips button"))b.onclick=()=>{el("sq").value=b.textContent;doSearch()};
 
 chips();lens();styles();modes();go("setup");
 }
