@@ -133,6 +133,9 @@ header p{margin:0;color:var(--mute)}
  .sheetwrap{overflow:visible;padding:0}
 }
 </style>
+<div id="qcOver" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(12,14,18,.97);overflow:auto;padding:14px">
+<div style="max-width:8.3in;margin:0 auto"><div class="row" style="margin:0 0 8px;justify-content:space-between;align-items:center"><span style="color:#fff;font-weight:700">Your cheat sheet, frozen at the start of this round</span><button class="go" id="qcClose">Back to the question (C)</button></div>
+<div id="qcPages"></div></div></div>
 <section class="view" id="cheat">
 <p class="lede">What to hand-write on your two-sided 8.5x11 sheet. It's sized for medium handwriting in two columns, using short cues instead of full sentences. Your weak spots and missed terms come first, then formulas, mix-up tests and key points. It rebuilds every time you open this tab, so the more you practise, the more it fits you. Topics not on the competencies list go last.</p>
 <div class="row" style="margin-top:0"><button class="go" id="cheatPrint">Print a copy to write from</button><button class="ghost" id="cheatRe">Rebuild</button></div>
@@ -208,6 +211,7 @@ header p{margin:0;color:var(--mute)}
 <div class="track" id="track"></div>
 <div class="card" id="card">
 <div class="meta"><span id="tag"></span><span id="count"></span></div>
+<button class="small" id="qcBtn" style="display:none;margin:-2px 0 8px">My cheat sheet (C)</button>
 <div class="q" id="qtext"></div>
 <button class="plainBtn" id="plainBtn">Say it in plain words</button>
 <div class="plain" id="plain"></div>
@@ -2774,7 +2778,7 @@ for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
 function backLabel(){return lastBack=="find"?"Back to search":lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
-function startRound(r){if(!r.length)return;round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
+function startRound(r){if(!r.length)return;if(hideCh()){snapCheat()}else qcSnap=null;el("qcBtn").style.display=qcSnap?"inline-block":"none";el("qcOver").style.display="none";round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
 
 /* custom pools */
 function poolRound(items,mathKeys,n){const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const out=[],seen=new Set();
@@ -2991,6 +2995,14 @@ function doSearch(){const raw=el("sq").value,q0=nrm(raw),q=ALIAS[q0]||q0,box=el(
  if(mixes.length&&!vsq){h("Don't mix it up with");for(const x of mixes)box.appendChild(mixCard(x.m))}}
 let sT;el("sq").oninput=()=>{clearTimeout(sT);sT=setTimeout(doSearch,200)};
 for(const b of document.querySelectorAll("#sChips button"))b.onclick=()=>{el("sq").value=b.textContent;doSearch()};
+/* ---------- CHEAT SHEET DURING PRACTICE ---------- */
+let qcSnap=null;
+function snapCheat(){const v=el("cheat"),prev=v.style.cssText;v.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:900px";try{cheat();const c=el("cheatPages").cloneNode(true);c.id="";for(const p of c.querySelectorAll(".sheet")){p.id="";p.style.transform="";p.style.marginBottom=""}qcSnap=c}catch(e){qcSnap=null}v.style.cssText=prev;v.style.display="none"}
+function qcFit(){const box=el("qcPages");const w=box.clientWidth;for(const p of box.querySelectorAll(".sheet")){p.style.transform="";p.style.marginBottom="";const sc=Math.min(1,(w-4)/p.offsetWidth);if(sc<1){p.style.transform=`scale(${sc})`;p.style.marginBottom=`${-(1-sc)*p.offsetHeight+10}px`}}}
+function qcOpen(){if(!qcSnap)return;const box=el("qcPages");box.innerHTML="";box.appendChild(qcSnap.cloneNode(true));el("qcOver").style.display="block";qcFit();el("qcClose").focus()}
+function qcClose(){el("qcOver").style.display="none";el("qcBtn").focus()}
+el("qcBtn").onclick=qcOpen;el("qcClose").onclick=qcClose;el("qcOver").onclick=e=>{if(e.target.id=="qcOver")qcClose()};
+document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block"||!qcSnap)return;if(e.key.toLowerCase()=="c"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();el("qcOver").style.display=="block"?qcClose():qcOpen()}else if(e.key=="Escape"&&el("qcOver").style.display=="block")qcClose();else if(el("qcOver").style.display=="block")e.stopImmediatePropagation()},true);
 
 chips();lens();styles();modes();go("setup");
 }
