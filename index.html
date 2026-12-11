@@ -121,6 +121,10 @@ header p{margin:0;color:var(--mute)}
 .sheet.dense h4{font-size:7.6pt;margin:3pt 0 1pt;padding:1pt 3pt;background:#222;color:#fff;text-decoration:none}
 .sheet.dense h5{font-size:7pt;margin:2pt 0 0;border-bottom:.4pt solid #999}
 .sheet.dense p{margin:0 0 .6pt}
+.sheet.tiny{column-count:4;column-gap:.1in;font-size:var(--fs,6.2pt);line-height:1.18}
+.sheet.tiny h4{font-size:calc(var(--fs,6.2pt) + .5pt);margin:2pt 0 .5pt;padding:.5pt 2pt}
+.sheet.tiny h5{font-size:var(--fs,6.2pt);margin:1.5pt 0 0}
+.sheet.tiny p{margin:0 0 .3pt}
 #cheatAll .sheet{break-after:page}
 .qcSide{display:none;position:fixed;top:8px;bottom:8px;z-index:4;overflow-y:auto;overflow-x:hidden;border-radius:8px}
 .qcSide .sheet{margin:0;box-shadow:none;transform-origin:top left}
@@ -146,7 +150,7 @@ header p{margin:0;color:var(--mute)}
 <div id="qcPages"></div></div></div>
 <section class="view" id="cheat">
 <p class="lede">What to hand-write on your two-sided 8.5x11 sheet. It's sized for medium handwriting in two columns, using short cues instead of full sentences. Your weak spots and missed terms come first, then formulas, mix-up tests and key points. It rebuilds every time you open this tab, so the more you practise, the more it fits you. Topics not on the competencies list go last.</p>
-<div class="row" id="cheatMode" style="margin-top:0"><button class="seg" data-m="mine" aria-pressed="true">Mine (2 sides, handwritten)</button><button class="seg" data-m="all" aria-pressed="false">Everything (every definition)</button></div>
+<div class="row" id="cheatMode" style="margin-top:0"><button class="seg" data-m="mine" aria-pressed="true">Mine (2 sides, handwritten)</button><button class="seg" data-m="all" aria-pressed="false">Everything (every definition)</button><button class="seg" data-m="all2" aria-pressed="false">Everything, 2 pages</button></div>
 <div class="row" style="margin-top:8px"><button class="go" id="cheatPrint">Print a copy to write from</button><button class="ghost" id="cheatRe">Rebuild</button></div>
 <p class="stat" id="cheatInfo"></p>
 <div class="sheetwrap"><div id="cheatAll" style="display:none"></div><div id="cheatPages"><div class="sheet" id="sheet1"></div><div class="sheet" id="sheet2"></div></div></div>
@@ -3035,7 +3039,32 @@ function cheatAll(){const box=el("cheatAll");box.innerHTML="";const blocks=[];co
  for(const p of box.querySelectorAll(".sheet")){const last=p.lastElementChild;if(last&&last.querySelector("h4")&&last.children.length==1&&p.nextElementSibling){p.removeChild(last);p.nextElementSibling.prepend(last)}}
  const n=box.querySelectorAll(".sheet").length;el("cheatInfo").textContent=`Every definition, list and formula from Ch. 11–18: ${DECK.length} terms on ${n} pages. Too much to hand-write in full, so copy what you need.`;
  const w=box.parentElement.clientWidth;for(const p of box.querySelectorAll(".sheet")){const sc=Math.min(1,(w-8)/p.offsetWidth);if(sc<1){p.style.transform=`scale(${sc})`;p.style.marginBottom=`${-(1-sc)*p.offsetHeight+10}px`}}}
-function cheatRender(){const all=cheatMode=="all";el("cheatAll").style.display=all?"block":"none";el("cheatPages").style.display=all?"none":"block";for(const b of el("cheatMode").children)b.setAttribute("aria-pressed",b.dataset.m==cheatMode);all?cheatAll():cheat()}
+/* ---------- EVERYTHING, 2 PAGES ---------- */
+function cheatAll2(){const box=el("cheatAll");const gset=new Set();for(const c in G)for(const [t] of G[c])gset.add(t.toLowerCase());const mset=new Set(MIX.flatMap(m=>m.rows.map(r=>r[0].toLowerCase())));
+ const shortDef=(d,n)=>{let x=d.split(/;|\. /)[0];if(x.length>n){x=x.slice(0,n);x=x.slice(0,x.lastIndexOf(" "))+"…"}return x};
+ const tries=[];for(const fs of [6.4,6.1,5.8])for(const lvl of [0,1,2,3])tries.push({fs,lvl});
+ let res=null;
+ for(const t of tries){const n=[60,45,36,30][t.lvl];
+  const build=()=>{box.innerHTML="";const blocks=[];const mk=f=>{const d=document.createElement("div");d.className="blk";f(d);return d};const txt=(tag,x,p)=>{const e=document.createElement(tag);e.textContent=x;p.appendChild(e);return e};
+   blocks.push(mk(d=>{txt("h4","FORMULAS",d);txt("p",FCUE.map(f=>f[0]).join(" · "),d)}));
+   for(const c of Object.keys(CH).map(Number)){blocks.push(mk(d=>txt("h4",`CH. ${c}: ${CH[c][0].toUpperCase()}`,d)));
+    const cues=NOTES[c].filter(tp=>!OFFLIST.has(tp.id));const cueText=nrm(cues.map(tp=>(CUE[tp.id]||[]).join(" ")).join(" "));
+    for(const tp of cues)blocks.push(mk(d=>{txt("h5",tp.t,d);txt("p",(CUE[tp.id]||[]).join(" · "),d)}));
+    let terms=DECK.filter(x=>x.c==c);
+    terms=terms.filter(x=>!cueText.includes(nrm(x.t)));
+    if(t.lvl>=2)terms=terms.filter(x=>gset.has(x.t.toLowerCase())||mset.has(x.t.toLowerCase()));
+    if(t.lvl>=3)terms=terms.filter(x=>gset.has(x.t.toLowerCase()));
+    terms.sort((a,b)=>a.t.localeCompare(b.t));
+    if(terms.length)blocks.push(mk(d=>{const p=document.createElement("p");terms.forEach((x,i)=>{const b=document.createElement("b");b.textContent=(i?" · ":"")+capT(x.t)+": ";p.appendChild(b);p.appendChild(document.createTextNode(shortDef(x.d,n)))});d.appendChild(p)}))}
+   let page=null;const pages=[];const newPage=()=>{page=document.createElement("div");page.className="sheet tiny";page.style.setProperty("--fs",t.fs+"pt");box.appendChild(page);pages.push(page)};newPage();
+   const over=p=>p.scrollWidth>p.clientWidth+1||p.scrollHeight>p.clientHeight+1;
+   for(const b of blocks){page.appendChild(b);if(over(page)){page.removeChild(b);b.classList.remove("blk");newPage();page.appendChild(b)}}
+   return pages.length};
+  const n2=build();res={t,pages:n2};if(n2<=2)break}
+ const words=el("cheatAll").innerText.split(/\s+/).length;
+ el("cheatInfo").textContent=`Trimmed to ${res.pages} page${res.pages>1?"s":""}: formulas, every key list, and short definitions (terms already in the lists and off-list topics removed). Text size ${res.t.fs}pt, about ${words} words. Printed reference only: too much to hand-write.`;
+ const w=box.parentElement.clientWidth;for(const p of box.querySelectorAll(".sheet")){const sc=Math.min(1,(w-8)/p.offsetWidth);if(sc<1){p.style.transform=`scale(${sc})`;p.style.marginBottom=`${-(1-sc)*p.offsetHeight+10}px`}}}
+function cheatRender(){const all=cheatMode=="all"||cheatMode=="all2";el("cheatAll").style.display=all?"block":"none";el("cheatPages").style.display=all?"none":"block";for(const b of el("cheatMode").children)b.setAttribute("aria-pressed",b.dataset.m==cheatMode);all?(cheatMode=="all2"?cheatAll2():cheatAll()):cheat()}
 for(const b of el("cheatMode").children)b.onclick=()=>{cheatMode=b.dataset.m;cheatRender()};
 el("cheatRe").onclick=cheatRender;
 el("cheatPrint").onclick=()=>{for(const p of document.querySelectorAll("#cheatPages .sheet,#cheatAll .sheet")){p.style.transform="";p.style.marginBottom=""}window.print();setTimeout(cheatRender,500)};
