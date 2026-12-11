@@ -117,6 +117,8 @@ header p{margin:0;color:var(--mute)}
 
 <style>
 .sheetwrap{overflow-x:auto;padding:6px 0}
+.qcSide{display:none;position:fixed;top:8px;bottom:8px;z-index:4;overflow-y:auto;overflow-x:hidden;border-radius:8px}
+.qcSide .sheet{margin:0;box-shadow:none;transform-origin:top left}
 .sheet{width:8in;height:10.4in;box-sizing:border-box;background:#fff;color:#000;margin:10px auto;padding:0;column-count:2;column-gap:.3in;column-rule:.5pt solid #ccc;column-fill:auto;overflow:hidden;font:11pt/1.5 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);transform-origin:top left}
 .sheet h4{font-size:11pt;margin:4pt 0 1pt;text-decoration:underline;break-after:avoid}
 .sheet h5{font-size:11pt;margin:3pt 0 0;break-after:avoid}
@@ -133,6 +135,7 @@ header p{margin:0;color:var(--mute)}
  .sheetwrap{overflow:visible;padding:0}
 }
 </style>
+<div id="qcL" class="qcSide" style="left:8px"></div><div id="qcR" class="qcSide" style="right:8px"></div>
 <div id="qcOver" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(12,14,18,.97);overflow:auto;padding:14px">
 <div style="max-width:8.3in;margin:0 auto"><div class="row" style="margin:0 0 8px;justify-content:space-between;align-items:center"><span style="color:#fff;font-weight:700">Your cheat sheet, frozen at the start of this round</span><button class="go" id="qcClose">Back to the question (C)</button></div>
 <div id="qcPages"></div></div></div>
@@ -2771,14 +2774,14 @@ S.tp=S.tp||{};S.fc=S.fc||{};
 let mode="pick",conf=false,cf=null,lucky=[];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const VIEWS=["setup","quiz","results","find","learn","mix","ratios","cards","prog","cheat"];
-function go(v){if(v!="quiz"&&v!="results")curView=v;for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
+function go(v){if(v!="quiz"&&v!="results")curView=v;if(v!="quiz"){const L=document.getElementById("qcL");if(L){L.style.display="none";document.getElementById("qcR").style.display="none"}}for(const s of VIEWS)el(s).style.display=s==v?"block":"none";el("nav").style.display=v=="quiz"?"none":"flex";
  for(const b of el("nav").children)b.setAttribute("aria-current",b.dataset.v==v||(v=="results"&&b.dataset.v=="setup")?"page":"false");
  if(v=="setup")chips();if(v=="learn")learn();if(v=="mix")mixView();if(v=="ratios")ratios();if(v=="cards")cardSetup();if(v=="prog")prog();if(v=="cheat")cheat();if(v=="find")setTimeout(()=>el("sq").focus(),50);window.scrollTo({top:0})}
 for(const b of el("nav").children)b.onclick=()=>go(b.dataset.v);
 let lastFn=()=>build([...sel],len,false),lastBack="setup",curView="setup";
 function run(fn,keep){lastFn=fn;if(!keep)lastBack=curView;startRound(fn())}
 function backLabel(){return lastBack=="find"?"Back to search":lastBack=="learn"?`Back to Ch. ${lc} notes`:lastBack=="mix"?"Back to mix-ups":lastBack=="ratios"?"Back to ratios":lastBack=="prog"?"Back to progress":"Change chapters"}
-function startRound(r){if(!r.length)return;if(hideCh()){snapCheat()}else qcSnap=null;el("qcBtn").style.display=qcSnap?"inline-block":"none";el("qcOver").style.display="none";round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
+function startRound(r){if(!r.length)return;if(hideCh()){snapCheat()}else qcSnap=null;el("qcBtn").style.display=qcSnap?"inline-block":"none";el("qcOver").style.display="none";setTimeout(qcSides,0);round=r;idx=0;res=[];lucky=[];t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);go("quiz");track();render()}
 
 /* custom pools */
 function poolRound(items,mathKeys,n){const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const out=[],seen=new Set();
@@ -3001,6 +3004,13 @@ function snapCheat(){const v=el("cheat"),prev=v.style.cssText;v.style.cssText="d
 function qcFit(){const box=el("qcPages");const w=box.clientWidth;for(const p of box.querySelectorAll(".sheet")){p.style.transform="";p.style.marginBottom="";const sc=Math.min(1,(w-4)/p.offsetWidth);if(sc<1){p.style.transform=`scale(${sc})`;p.style.marginBottom=`${-(1-sc)*p.offsetHeight+10}px`}}}
 function qcOpen(){if(!qcSnap)return;const box=el("qcPages");box.innerHTML="";box.appendChild(qcSnap.cloneNode(true));el("qcOver").style.display="block";qcFit();el("qcClose").focus()}
 function qcClose(){el("qcOver").style.display="none";el("qcBtn").focus()}
+function qcSides(){const L=el("qcL"),R=el("qcR");const show=qcSnap&&el("quiz").style.display=="block";
+ if(!show){L.style.display=R.style.display="none";return}
+ const card=el("quiz").getBoundingClientRect(),side=Math.floor(Math.min(card.left,window.innerWidth-card.right))-20;
+ if(side<330){L.style.display=R.style.display="none";el("qcBtn").style.display="inline-block";return}
+ el("qcBtn").style.display="none";const pages=qcSnap.querySelectorAll(".sheet");
+ [[L,pages[0]],[R,pages[1]]].forEach(([box,pg])=>{box.innerHTML="";if(!pg)return;const c=pg.cloneNode(true);box.appendChild(c);box.style.display="block";box.style.width=side+"px";const sc=Math.min(1,side/c.offsetWidth);c.style.transform=`scale(${sc})`;c.style.marginBottom=`${-(1-sc)*c.offsetHeight}px`;c.style.marginRight=`${-(1-sc)*c.offsetWidth}px`})}
+window.addEventListener("resize",()=>{clearTimeout(window._qcT);window._qcT=setTimeout(qcSides,150)});
 el("qcBtn").onclick=qcOpen;el("qcClose").onclick=qcClose;el("qcOver").onclick=e=>{if(e.target.id=="qcOver")qcClose()};
 document.addEventListener("keydown",e=>{if(el("quiz").style.display!="block"||!qcSnap)return;if(e.key.toLowerCase()=="c"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();el("qcOver").style.display=="block"?qcClose():qcOpen()}else if(e.key=="Escape"&&el("qcOver").style.display=="block")qcClose();else if(el("qcOver").style.display=="block")e.stopImmediatePropagation()},true);
 
